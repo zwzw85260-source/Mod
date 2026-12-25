@@ -1044,5 +1044,79 @@ devNote.style.display='block';
 new MutationObserver(markDev).observe(commentsList,{childList:true});
 markDev();
 </script>
+<style>
+.reactBar{display:flex;align-items:center;gap:10px;margin-top:10px}
+.reactBtn{background:none;border:none;font-size:14px;font-weight:700;opacity:.65;cursor:pointer;padding:4px 2px;color:inherit}
+.reactBtn.mine{opacity:1;color:#0b57d0}
+.reactSum{font-size:13px;opacity:.75}
+#reactPicker{position:fixed;z-index:300;background:#fff;border-radius:99px;padding:8px 12px;display:none;gap:6px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+body.dark #reactPicker{background:#1c1c1e}
+#reactPicker span{font-size:28px;cursor:pointer;transition:transform .15s}
+#reactPicker span:active{transform:scale(1.4)}
+</style>
+<div id="reactPicker"></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,onSnapshot,doc,updateDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app2=initializeApp({apiKey:"AIzaSyAlMZLtKk0OxMlIGhOHLbR8niswRUJN5Yc",authDomain:"mkkydo-a1c5c.firebaseapp.com",projectId:"mkkydo-a1c5c",storageBucket:"mkkydo-a1c5c.firebasestorage.app",messagingSenderId:"764656552260",appId:"1:764656552260:web:eae250a7bd58068f56af11"},'react');
+const db2=getFirestore(app2);
+let myUid=null,allComments=[],pickerFor=null;
+const TYPES={like:'👍',love:'❤️',haha:'😆',wow:'😮',sad:'😢',angry:'😡'};
+const NAMES={like:'أعجبني',love:'أحببته',haha:'هاها',wow:'واو',sad:'أحزنني',angry:'أغضبني'};
+onAuthStateChanged(getAuth(app2),u=>{myUid=u?u.uid:null;decorate()});
+let picker=document.getElementById('reactPicker');
+picker.innerHTML=Object.entries(TYPES).map(([k,v])=>`<span data-t="${k}">${v}</span>`).join('');
+picker.querySelectorAll('span').forEach(s=>s.onclick=async()=>{
+picker.style.display='none';
+if(!myUid){alert('سجل دخولك أول عشان تتفاعل');loginScreen.classList.add('show');return}
+let c=allComments.find(x=>x.id==pickerFor);if(!c)return;
+let cur=(c.reactions||{})[myUid];
+let val=cur==s.dataset.t?null:s.dataset.t;
+try{await updateDoc(doc(db2,'comments',c.id),{['reactions.'+myUid]:val})}
+catch(e){alert('ما اتسجل التفاعل: '+e.message)}
+});
+document.addEventListener('click',e=>{
+if(!picker.contains(e.target)&&!e.target.classList.contains('reactBtn'))picker.style.display='none';
+});
+function decorate(){
+let els=document.querySelectorAll('#commentsList .comment');
+let shown=allComments.filter(c=>currentAppId()==c.appId);
+els.forEach((el,i)=>{
+let c=shown[i];if(!c)return;
+el.querySelector('.reactBar')?.remove();
+let r=c.reactions||{};
+let counts={};
+Object.values(r).forEach(v=>{if(v)counts[v]=(counts[v]||0)+1});
+let total=Object.values(counts).reduce((a,b)=>a+b,0);
+let mine=myUid?r[myUid]:null;
+let bar=document.createElement('div');
+bar.className='reactBar';
+bar.innerHTML=`<button class="reactBtn ${mine?'mine':''}">${mine?TYPES[mine]+' '+NAMES[mine]:'👍 تفاعل'}</button>`+
+(total?`<span class="reactSum">${Object.entries(counts).map(([k,v])=>TYPES[k]+' '+v).join('  ')}</span>`:'');
+bar.querySelector('button').onclick=e=>{
+pickerFor=c.id;
+let rect=e.target.getBoundingClientRect();
+picker.style.display='flex';
+picker.style.left=Math.max(8,rect.left-40)+'px';
+picker.style.top=(rect.top-64)+'px';
+};
+el.appendChild(bar);
+});
+}
+function currentAppId(){
+let first=allComments[0];
+let els=document.querySelectorAll('#commentsList .comment');
+if(!els.length)return null;
+return window._reactAppId||null;
+}
+onSnapshot(collection(db2,'comments'),snap=>{
+allComments=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.time-a.time);
+decorate();
+});
+new MutationObserver(()=>setTimeout(decorate,50)).observe(commentsList,{childList:true});
+let origOpen=window.openApp;
+window.openApp=id=>{window._reactAppId=id;origOpen(id);setTimeout(decorate,100)};
+</script>
 </body>
 </html>
