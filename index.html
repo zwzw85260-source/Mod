@@ -1010,5 +1010,39 @@ document.getElementById('profile').appendChild(logoutBtn);
 cam.innerHTML='<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 pen.innerHTML='<svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>';
 </script>
+<style>
+.devComment{border:2px solid #22c55e!important;position:relative}
+.devComment .cHead img,.devComment .cPh{box-shadow:0 0 0 3px #22c55e}
+.devBadge{background:#22c55e;color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;margin-inline-start:6px;vertical-align:middle}
+#devNote{display:none;border:2px solid #22c55e;border-radius:20px;padding:16px 18px;margin-top:12px;line-height:1.7}
+#devNote b{color:#16a34a}
+</style>
+<script>
+let devNote=document.createElement('div');
+devNote.id='devNote';devNote.className='glass';
+dDescBox.after(devNote);
+function markDev(){
+let found=null;
+document.querySelectorAll('.comment').forEach(c=>{
+let name=c.querySelector('b');
+if(name&&/makky/i.test(name.textContent)){
+c.classList.add('devComment');
+if(!name.querySelector('.devBadge')){
+let s=document.createElement('span');
+s.className='devBadge';s.textContent='مطوّر Mod';
+name.appendChild(s);
+}
+if(!found)found=c;
+}
+});
+if(found){
+let txt=found.querySelector('p');
+devNote.innerHTML='<b>📌 ملاحظة من المطوّر</b><br>'+(txt?txt.textContent:'');
+devNote.style.display='block';
+}else devNote.style.display='none';
+}
+new MutationObserver(markDev).observe(commentsList,{childList:true});
+markDev();
+</script>
 </body>
 </html>
