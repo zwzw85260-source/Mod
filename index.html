@@ -194,7 +194,7 @@ opacity:.8;
 <div id="splashName">Mod</div>
 </div>
 <header><div class="logo">Mod</div><div style="display:flex;gap:10px"><div class="gear glass bell" onclick="go('notifs');markNotifsRead()">🔔<span class="badge" id="notifBadge">0</span></div><div class="gear glass" onclick="go('settings')">⚙️</div></div></header>
-
+<div id="updBar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:998;background:#2d9bff;color:#fff;padding:12px;text-align:center;font-weight:700;cursor:pointer">⬇️ في تحديث جديد، اضغط هنا للتحديث</div>
 <div id="loginScreen" class="show">
 <div class="lang" id="loginLang" onclick="cycleLang()">⌄ العربية</div>
 <img class="logoBig" src="logo.png">
@@ -496,6 +496,7 @@ setTimeout(()=>splash.classList.add('hide'),2750);
 setTimeout(()=>splash.remove(),3350);
 splash.onclick=()=>{splash.classList.add('hide');setTimeout(()=>splash.remove(),500)};
 })();
+
 </script>
 
 <script type="module">
@@ -894,6 +895,7 @@ await updateDoc(doc(db,'devRequests',id),{status:'rejected'});
 await setDoc(doc(db,'users',uid),{devStatus:'rejected'},{merge:true});
 loadDevRequests();
 };
+
 </script>
 
 <script>
@@ -932,6 +934,64 @@ files.forEach((f,i)=>imgToData(f,400,d=>{
 out[i]=d;done++;
 if(done==files.length){aShots.value=out.join('|');alert('اتجهزت '+files.length+' صور ✅')}
 }));
+};
+</script>
+<style>
+#searchBox{position:sticky;top:12px;z-index:40;transition:transform .3s ease,opacity .3s ease}
+.bookTop{position:sticky;top:12px;z-index:40;transition:transform .3s ease,opacity .3s ease}
+.hideSearch{transform:translateY(-90px);opacity:0;pointer-events:none}
+</style>
+<script>
+let lastY=0;
+addEventListener('scroll',()=>{
+let y=scrollY;
+let hide=y>lastY&&y>120;
+if(document.activeElement.id=='searchBox'||document.activeElement.id=='bookSearch')hide=false;
+searchBox.classList.toggle('hideSearch',hide);
+document.querySelector('.bookTop').classList.toggle('hideSearch',hide);
+lastY=y;
+},{passive:true});
+</script>
+<style>
+#editBox{display:none!important}
+.avatarWrap{position:relative;width:92px;margin:auto;cursor:pointer}
+.camBadge{position:absolute;bottom:0;inset-inline-end:0;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2d9bff,#7b2ff7);display:grid;place-items:center;font-size:15px;border:3px solid #f5f5f7;z-index:2}
+body.dark .camBadge{border-color:#0a0a0c}
+.pencil{cursor:pointer;font-size:16px;opacity:.55;margin-inline-start:6px}
+</style>
+<script>
+let wrap=document.createElement('div');
+wrap.className='avatarWrap';
+avatarBox.parentNode.insertBefore(wrap,avatarBox);
+wrap.appendChild(avatarBox);
+let cam=document.createElement('div');
+cam.className='camBadge';cam.textContent='📷';
+wrap.appendChild(cam);
+wrap.onclick=()=>{
+if(logoutBtn.style.display=='none'){loginScreen.classList.add('show');return}
+uPhotoFile.click();
+};
+let pen=document.createElement('span');
+pen.className='pencil';pen.textContent='✏️';
+userName.after(pen);
+pen.onclick=()=>{
+if(logoutBtn.style.display=='none'){loginScreen.classList.add('show');return}
+let n=prompt('اكتب اسمك الجديد',uNameInput.value);
+if(n&&n.trim()){uNameInput.value=n.trim();saveProfile()}
+};
+uPhotoFile.onchange=e=>{
+let f=e.target.files[0];if(!f)return;
+let img=new Image();
+img.onload=()=>{
+let c=document.createElement('canvas');let s=256;
+c.width=c.height=s;
+let m=Math.min(img.width,img.height);
+c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);
+pendingPhoto=c.toDataURL('image/jpeg',.85);
+avatarBox.innerHTML='<img src="'+pendingPhoto+'">';
+saveProfile();
+};
+img.src=URL.createObjectURL(f);
 };
 </script>
 </body>
