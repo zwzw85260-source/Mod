@@ -994,5 +994,21 @@ saveProfile();
 img.src=URL.createObjectURL(f);
 };
 </script>
+<style>
+#profile.active{display:flex;flex-direction:column;min-height:calc(100vh - 190px)}
+#logoutBtn{margin-top:auto!important;background:none!important;border:none!important;color:#e02424!important;font-size:17px;font-weight:700;padding:18px!important;box-shadow:none!important}
+#userName{display:inline-block}
+</style>
+<script>
+document.getElementById('profile').appendChild(logoutBtn);
+</script>
+<style>
+.camBadge svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pencil svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+</style>
+<script>
+cam.innerHTML='<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+pen.innerHTML='<svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>';
+</script>
 </body>
 </html>
