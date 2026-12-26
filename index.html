@@ -7,1104 +7,533 @@
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;-webkit-tap-highlight-color:transparent}
-body{min-height:100vh;color:#111;padding:20px 14px 136px;background:#f5f5f7}
-.glass{background:rgba(255,255,255,.65);backdrop-filter:blur(24px) saturate(120%);-webkit-backdrop-filter:blur(24px) saturate(120%);border:1px solid rgba(0,0,0,.06);border-radius:26px}
-header{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:34px;font-weight:800}
-.gear{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;cursor:pointer}
-.search{width:100%;padding:14px 18px;border:none;outline:none;color:#111;font-size:16px;border-radius:99px!important;margin-top:16px;position:sticky;top:12px;z-index:40;transition:transform .3s ease,opacity .3s ease}
-.search::placeholder{color:rgba(0,0,0,.4)}
-.bookTop{display:flex;gap:12px;align-items:center;margin-top:16px;position:sticky;top:12px;z-index:40;transition:transform .3s ease,opacity .3s ease}
-.bookTop .search{margin-top:0;flex:1}
-.hideSearch{transform:translateY(-90px);opacity:0;pointer-events:none}
-.btn{background:linear-gradient(135deg,#2d9bff,#7b2ff7);color:#fff;border:none;padding:12px 28px;border-radius:99px;font-weight:700;font-size:15px;cursor:pointer}
-.btn:active{transform:scale(.96)}
-.btn2{width:100%;background:rgba(0,0,0,.06);color:#111}
-h2{margin:28px 2px 14px;font-size:22px}
-.page{display:none}.page.active{display:block;animation:rise .4s ease}
-#profile.active{display:flex;flex-direction:column;min-height:calc(100vh - 190px)}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.rowScroll{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/4);gap:20px 8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
-.rowScroll::-webkit-scrollbar{display:none}
-.listCard{scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 2px;cursor:pointer;text-align:center;min-width:0}
-.listCard:active{opacity:.6}
-.listCard .icon{width:56px;height:56px;border-radius:14px;font-size:24px;flex-shrink:0}
-.listCard .txt{width:100%;min-width:0}
-.listCard b{display:block;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.listCard p{display:none}
-.listCard small{color:rgba(0,0,0,.5);font-size:11px;display:block;margin-top:2px}
-body.dark .listCard small{color:rgba(255,255,255,.5)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 10px}
-.app{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center;min-width:0}
-.app:active{transform:scale(.93)}
-.icon{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:27px;font-weight:700;background:rgba(0,0,0,.06);overflow:hidden}
+:root{--bg:#0d0e11;--card:#16181d;--card-2:#1f2229;--text:#fff;--muted:#9aa0a6;--sep:rgba(255,255,255,.13);--accent:#0a84ff;--hero:linear-gradient(135deg,#0f4c81,#1877d2 54%,#2a9df4)}
+body.light{--bg:#f2f2f7;--card:#fff;--card-2:#f9f9fb;--text:#000;--muted:#6e6e73;--sep:rgba(60,60,67,.18);--accent:#007aff;--hero:linear-gradient(135deg,#0d5bd6,#1d8cf8 55%,#48a9fe)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:var(--bg);color:var(--text);padding:0 0 116px;transition:.25s}
+.storeBar{position:sticky;top:0;z-index:70;height:54px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;background:rgba(13,14,17,.9);backdrop-filter:blur(18px);border-bottom:.5px solid var(--sep)}
+body.light .storeBar{background:rgba(242,242,247,.9)}
+.barBtn{width:38px;height:38px;border-radius:10px;border:none;background:transparent;color:var(--accent);font-size:21px;display:grid;place-items:center;cursor:pointer;position:relative}
+.storeLogo{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;cursor:pointer}
+.storeLogo img{width:22px;height:22px;border-radius:6px;object-fit:cover}
+.barRight{display:flex;gap:4px}
+.badge{position:absolute;top:2px;inset-inline-start:2px;background:#ff3b30;color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:999px;display:none;place-items:center;padding:0 4px}
+.page{display:none;padding:14px}.page.active{display:block;animation:rise .28s}
+#profile.active{display:flex;flex-direction:column;min-height:calc(100vh - 140px)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+h2{margin:22px 2px 10px;font-size:20px}
+.search{width:100%;padding:12px 16px;border-radius:12px;border:.5px solid var(--sep);background:var(--card);color:var(--text);font-size:15px;outline:none;position:sticky;top:62px;z-index:40;transition:.25s}
+.bookTop{display:flex;gap:10px;align-items:center;position:sticky;top:62px;z-index:40;transition:.25s}
+.bookTop .search{position:static;flex:1}
+.hideSearch{transform:translateY(-85px);opacity:0;pointer-events:none}
+.btn{background:linear-gradient(135deg,#0a84ff,#0066d6);color:#fff;border:none;padding:11px 22px;border-radius:999px;font-weight:700;font-size:15px;cursor:pointer}
+.btn2{width:100%;background:rgba(10,132,255,.16);color:var(--accent);border:none;padding:11px 18px;border-radius:999px;font-weight:700;font-size:15px;cursor:pointer}
+.glass{background:var(--card);border:.5px solid var(--sep);border-radius:16px}
+.rowScroll{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/4);gap:16px 8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.rowScroll::-webkit-scrollbar,.shots::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+.listCard,.app{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center;min-width:0}
+.icon{width:62px;height:62px;border-radius:15px;display:grid;place-items:center;font-size:24px;font-weight:700;background:var(--card-2);border:.5px solid var(--sep);overflow:hidden}
 .icon img{width:100%;height:100%;object-fit:cover}
-.info{width:100%}.info b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.info small{color:rgba(0,0,0,.45);font-size:11px;display:block;margin-top:2px}
-nav{position:fixed;bottom:14px;right:12px;left:12px;display:flex;justify-content:space-around;padding:6px;border-radius:99px!important;z-index:50}
-nav div{text-align:center;font-size:11px;color:rgba(0,0,0,.45);flex:1;padding:6px 0;border-radius:99px;cursor:pointer}
-nav div.active{color:#0b57d0;font-weight:700}
-nav svg{width:24px;height:24px;display:block;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;padding:3px 0;box-sizing:content-box}
-nav div.active svg{background:#c2e7ff;border-radius:99px;width:52px}
-body.dark nav div.active{color:#a8c7fa}
-body.dark nav div.active svg{background:#004a77}
-.bookAvatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex-shrink:0;cursor:pointer;overflow:hidden}
-.bookAvatar img{width:100%;height:100%;object-fit:cover}
-.tabs{display:flex;gap:22px;overflow-x:auto;margin:18px 2px 4px;padding-bottom:8px;scrollbar-width:none;white-space:nowrap}
-.tabs::-webkit-scrollbar{display:none}
-.tabs div{font-size:15px;opacity:.65;cursor:pointer;padding-bottom:8px;border-bottom:3px solid transparent}
-.tabs div.active{opacity:1;color:#0b57d0;font-weight:700;border-bottom-color:#0b57d0}
-body.dark .tabs div.active{color:#a8c7fa;border-bottom-color:#a8c7fa}
-.profile{text-align:center;padding:34px 22px;background:#fff;border-radius:28px}
-body.dark .profile{background:rgba(255,255,255,.08)}
-.avatarWrap{position:relative;width:92px;margin:auto;cursor:pointer}
-.avatar{width:92px;height:92px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#e8f0fe;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-body.dark .avatar{background:rgba(255,255,255,.1)}
-.camBadge{position:absolute;bottom:0;inset-inline-end:0;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2d9bff,#7b2ff7);display:grid;place-items:center;border:3px solid #f5f5f7;z-index:2}
-body.dark .camBadge{border-color:#0a0a0c}
-.camBadge svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pencil{cursor:pointer;opacity:.55;margin-inline-start:6px;display:inline-flex;vertical-align:middle}
-.pencil svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#userName{display:inline-block}
-.adminBadge{display:none;background:linear-gradient(135deg,#2d9bff,#7b2ff7);color:#fff;font-size:12px;font-weight:800;padding:4px 14px;border-radius:99px;margin-top:8px}
-.myStats{display:flex;margin-top:20px;padding:16px 6px;text-align:center}
-.myStats div{flex:1}.myStats div+div{border-inline-start:1px solid rgba(0,0,0,.08)}
-body.dark .myStats div+div{border-color:rgba(255,255,255,.12)}
-.myStats b{font-size:19px}.myStats small{display:block;opacity:.55;margin-top:4px;font-size:12px}
-.profile .inp{background:#f2f2f4;border:none;border-radius:18px;text-align:right}
-body.dark .profile .inp{background:rgba(255,255,255,.08)}
-input.inp,select.inp,textarea.inp{width:100%;padding:15px 18px;margin:6px 0;border-radius:16px;border:1px solid rgba(0,0,0,.08);background:rgba(0,0,0,.04);color:#111;font-size:16px;outline:none}
-.group{padding:4px 16px;border-radius:22px!important}
-.row{display:flex;align-items:center;justify-content:space-between;padding:13px 2px;border-bottom:1px solid rgba(0,0,0,.05);cursor:pointer}
-.row:last-child{border-bottom:none}.row b{font-size:15px;font-weight:500}
-.row small{color:rgba(0,0,0,.45);display:block;margin-top:2px;font-size:12px}
-.switch{width:46px;height:27px;border-radius:99px;background:rgba(0,0,0,.15);position:relative;transition:.25s;flex-shrink:0}
-.switch::after{content:'';position:absolute;top:2px;right:2px;width:23px;height:23px;border-radius:50%;background:#fff;transition:.25s}
-.switch.on{background:linear-gradient(135deg,#2d9bff,#7b2ff7)}.switch.on::after{transform:translateX(-19px)}
-body.dark{background:#0a0a0c;color:#fff}
-body.dark .glass{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1)}
-body.dark .search,body.dark input.inp,body.dark select.inp,body.dark textarea.inp{color:#fff;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
-body.dark select.inp option{color:#111}
-body.dark small{color:rgba(255,255,255,.5)!important}
-body.dark .search::placeholder{color:rgba(255,255,255,.4)}
-body.dark nav div{color:rgba(255,255,255,.5)}
-body.dark .icon{background:rgba(255,255,255,.1)}
-body.dark .btn2{background:rgba(255,255,255,.12);color:#fff}
-body.dark .row,body.dark .userRow{border-color:rgba(255,255,255,.09)}
-body.dark .switch{background:rgba(255,255,255,.2)}
-body.dark .desc{color:rgba(255,255,255,.85)}
-body.dark .mailBtn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff}
-body.dark .statGrid div{background:rgba(255,255,255,.07)}
-body.no-anim *{animation:none!important;transition:none!important}
-.empty{text-align:center;padding:40px 0;opacity:.5;grid-column:1/-1;width:100%}
-.userRow{padding:14px 2px;border-bottom:1px solid rgba(0,0,0,.07);font-size:14px;line-height:1.7}
-.userRow small{opacity:.6;display:block}
-.userHead{display:flex;gap:12px;align-items:center}
-.userHead img,.userHead .uPh{width:48px;height:48px;border-radius:50%;object-fit:cover;background:rgba(0,0,0,.07);display:grid;place-items:center;font-size:20px;flex-shrink:0}
-.mailBtn{background:rgba(0,0,0,.85);border:1px solid rgba(0,0,0,.2);color:#fff;padding:8px 18px;border-radius:99px;font-weight:700;margin-top:8px;cursor:pointer}
-.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.statGrid div{background:rgba(0,0,0,.04);border-radius:18px;padding:16px;text-align:center}
-.statGrid b{font-size:22px;display:block}.statGrid small{opacity:.55}
-.back{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;cursor:pointer;margin-bottom:14px}
-.banner{height:210px;border-radius:30px;overflow:hidden;background:linear-gradient(135deg,#d9d9de,#aeaeb2);border:1px solid rgba(0,0,0,.06)}
-.banner img{width:100%;height:100%;object-fit:cover}
-.dTop{display:flex;gap:16px;align-items:center;margin-top:-42px;padding:0 14px;position:relative}
-.dIcon{width:92px;height:92px;border-radius:24px;background:rgba(255,255,255,.7);backdrop-filter:blur(20px);border:1px solid rgba(0,0,0,.08);display:grid;place-items:center;font-size:40px;font-weight:800;overflow:hidden;flex-shrink:0;color:#111}
-.dIcon img{width:100%;height:100%;object-fit:cover}
-.dTop h1{font-size:25px;margin-top:44px}.dTop p{opacity:.55;margin-top:4px}
-#favBtn{margin-inline-start:auto;margin-top:44px;background:rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.08);width:46px;height:46px;border-radius:50%;font-size:20px;flex-shrink:0}
-body.dark #favBtn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15)}
-.stats{display:flex;margin-top:24px;padding:18px 6px;text-align:center}
-.stats div{flex:1}.stats div+div{border-inline-start:1px solid rgba(0,0,0,.08)}
-body.dark .stats div+div{border-color:rgba(255,255,255,.12)}
-.stats b{font-size:18px}.stats small{display:block;opacity:.55;margin-top:4px;font-size:12px}
-.installBtn{width:100%;padding:17px;border-radius:999px;margin-top:18px;background:linear-gradient(135deg,#2d9bff,#7b2ff7);border:none;color:#fff;font-size:18px;font-weight:800;cursor:pointer}
-.installBtn:active{transform:scale(.98)}
-.shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
-.shots::-webkit-scrollbar{display:none}
-.shots img{width:150px;height:270px;object-fit:cover;border-radius:22px;border:1px solid rgba(0,0,0,.08);flex-shrink:0}
-.desc{padding:20px;line-height:1.8;color:rgba(0,0,0,.8)}
+.info{width:100%}.info b,.listCard b{display:block;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info small,.listCard small{color:var(--muted);font-size:10.5px;display:block;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 8px}
+.appHero{position:relative;overflow:hidden;border-radius:18px;background:var(--hero);padding:20px 16px;border:.5px solid var(--sep)}
+.heroRow{position:relative;z-index:1;display:flex;gap:15px;align-items:center}
+.heroIcon{width:116px;height:116px;border-radius:26px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);overflow:hidden;display:grid;place-items:center;font-size:44px;font-weight:800;flex-shrink:0;color:#fff}
+.heroIcon img{width:100%;height:100%;object-fit:cover}
+.heroInfo{flex:1;min-width:0;color:#fff}.heroInfo h1{font-size:21px}
+.heroInfo .catLine{font-size:13px;opacity:.92;margin-top:4px}.heroInfo .freeLine{font-size:12px;opacity:.85}
+.heroDlBtn{margin-top:12px;display:inline-flex;align-items:center;gap:8px;min-width:144px;height:38px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.22);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.heroDlBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.metricsBar{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:16px 4px;border-bottom:.5px solid var(--sep)}
+.metricsBar small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:4px}
+.metricsBar b{display:block;font-size:20px}.starsTxt{color:#ff9f0a;font-size:12px}.subTxt{color:var(--muted);font-size:11.5px}
+.shots{display:flex;gap:10px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.shots img{width:160px;height:305px;object-fit:cover;border-radius:18px;border:.5px solid var(--sep);flex-shrink:0}
+.compatBar{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:.5px solid var(--sep);color:var(--muted);font-size:13px}
+.desc{padding:14px 4px;line-height:1.75;font-size:14.5px}
 .desc p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .desc.open p{-webkit-line-clamp:unset}
-.desc button{background:none;border:none;color:#111;font-size:15px;font-weight:800;margin-top:8px;cursor:pointer}
-body.dark .desc button{color:#fff}
-.adminBtns{display:none;gap:10px;margin-top:12px}
-.adminBtns button{flex:1;padding:14px;border:none;border-radius:99px;font-weight:700}
-body.roundIcons .icon,body.roundIcons .dIcon{border-radius:50%}
-body.solid .glass{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
-body.dark.solid .glass{background:#1c1c1e}
-body.hideDl .info small,body.hideDl .listCard small{display:none}
-body.cols3 .grid{grid-template-columns:repeat(3,1fr)}
-body.cols5 .grid{grid-template-columns:repeat(5,1fr);gap:18px 6px}
-body.cols5 .icon{width:52px;height:52px;border-radius:13px}
-body.fontSm{font-size:14px}body.fontLg{font-size:18px}
-body.fontSm .page{zoom:.92}body.fontLg .page{zoom:1.1}
-.row .val{opacity:.45;font-size:14px}
-.bell{position:relative}
-.badge{position:absolute;top:-4px;inset-inline-start:-4px;background:#e02424;color:#fff;font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:99px;display:none;place-items:center;padding:0 5px}
-.notif{padding:16px 18px;margin-bottom:10px;border-radius:20px}
-.notif b{font-size:16px}.notif p{opacity:.7;margin-top:4px;line-height:1.6}
-.notif small{opacity:.45;display:block;margin-top:8px}
-.adminSec{border-radius:22px;margin-top:12px;padding:4px 18px}
-.adminSec summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:17px 0;font-size:16px;font-weight:700;cursor:pointer}
-.adminSec summary::-webkit-details-marker{display:none}
-.adminSec summary::after{content:'›';opacity:.4;font-size:22px;transition:.25s}
-.adminSec[open] summary::after{transform:rotate(-90deg)}
-.adminSec>div{padding-bottom:18px}
-
-.comment{margin-bottom:16px}
-.commentRow{display:flex;gap:8px;align-items:flex-start}
-.comment .cAvatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:rgba(0,0,0,.07);display:grid;place-items:center;flex-shrink:0;overflow:hidden;font-size:17px}
-.comment .cAvatar img{width:100%;height:100%;object-fit:cover}
-.comment.devComment .cAvatar{border:2.5px solid #22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.25)}
-.comment .cBodyCol{flex:1;min-width:0}
-.comment .bubble{background:#e9eaee;color:#111;border-radius:18px;padding:10px 13px}
-body.dark .comment .bubble{background:rgba(255,255,255,.11);color:#fff}
-.comment.devComment .bubble{background:rgba(34,197,94,.12);border:1.5px solid #22c55e}
-.comment .cTop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.comment b{font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
-.verCheck{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#22c55e;color:#fff;font-size:10px;font-weight:900;line-height:1;flex-shrink:0}
-.comment .stars{color:#f5a623;font-size:11px;letter-spacing:1px}
-.comment .bubble p{margin-top:4px;line-height:1.55;font-size:14px;word-break:break-word}
-.comment .del{margin-inline-start:auto;background:none;border:none;font-size:14px;cursor:pointer;opacity:.55;padding:0 2px}
-.comment .cActions{display:flex;align-items:center;gap:12px;padding:5px 8px 0;font-size:12px;font-weight:700;opacity:.78;flex-wrap:wrap}
-.comment .cTime{opacity:.55;font-weight:500}
-.starPick{font-size:30px;color:rgba(0,0,0,.2);cursor:pointer;letter-spacing:6px;text-align:center;margin:6px 0}
-body.dark .starPick{color:rgba(255,255,255,.25)}
-.starPick .on{color:#f5a623}
-.reactBar{display:inline-flex;align-items:center;gap:6px}
-.reactBtn{background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;padding:0;color:inherit}
-.reactBtn.mine{color:#0b57d0}
-body.dark .reactBtn.mine{color:#a8c7fa}
-.reactSum{font-size:11.5px;opacity:.8}
-#reactPicker{position:fixed;z-index:300;background:#fff;border-radius:99px;padding:8px 12px;display:none;gap:6px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
-body.dark #reactPicker{background:#1c1c1e}
-#reactPicker span{font-size:28px;cursor:pointer;transition:transform .15s}
-#reactPicker span:active{transform:scale(1.4)}
-.replyBtn,.toggleRepliesBtn{background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;padding:0;color:inherit}
-.toggleRepliesBtn{color:#16a34a}
-body.dark .toggleRepliesBtn{color:#4ade80}
-.replies{display:none;margin-top:8px;margin-inline-start:12px;border-inline-start:2px solid rgba(34,197,94,.45);padding-inline-start:8px;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;scrollbar-width:thin}
-.replies.open{display:flex}
-.replyItem{display:flex;gap:7px;align-items:flex-start;font-size:13px;line-height:1.45}
-.replyItem .rAv{width:28px;height:28px;border-radius:50%;object-fit:cover;background:rgba(0,0,0,.08);display:grid;place-items:center;flex-shrink:0;overflow:hidden;font-size:12px}
-.replyItem .rAv img{width:100%;height:100%;object-fit:cover}
-.replyItem.devReply .rAv{border:2px solid #22c55e}
-.replyItem .rCol{flex:1;min-width:0}
-.replyItem .rBubble{background:rgba(0,0,0,.05);padding:7px 11px;border-radius:14px}
-body.dark .replyItem .rBubble{background:rgba(255,255,255,.09)}
-.replyItem .rHead{display:flex;align-items:center;gap:5px}
-.replyItem .rActions{display:flex;align-items:center;gap:12px;padding:3px 6px 0;font-size:11.5px;font-weight:700;opacity:.75}
-.mention{color:#0b57d0;font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline-block}
-body.dark .mention{color:#a8c7fa}
-.replyForm{display:none;gap:6px;margin-top:8px;margin-inline-start:12px}
-.replyForm.show{display:flex}
-.replyForm input{flex:1;min-width:0;padding:10px 13px;border-radius:99px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-size:13.5px;outline:none}
-.replyForm button{border:none;border-radius:99px;padding:0 15px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#2d9bff,#7b2ff7);color:#fff;flex-shrink:0}
-
-#loginScreen{position:fixed;inset:0;background:#0d0d10;color:#fff;z-index:200;padding:24px 18px;display:none;flex-direction:column}
-#loginScreen.show{display:flex}
-#loginScreen .lang{text-align:center;opacity:.8;margin-top:6px;cursor:pointer}
-#loginScreen .logoBig{width:112px;height:112px;border-radius:30px;object-fit:cover;margin:56px auto 48px}
-#loginScreen input{width:100%;padding:19px 18px;margin-bottom:12px;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:16px;outline:none;text-align:right}
-#loginScreen input::placeholder{color:rgba(255,255,255,.55)}
-#loginScreen .loginBtn{width:100%;padding:17px;border:none;border-radius:99px;background:linear-gradient(135deg,#2d9bff,#7b2ff7);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
-#loginScreen .forgot{text-align:center;margin-top:18px;cursor:pointer}
-#loginScreen .spacer{flex:1}
-#loginScreen .signupBtn{width:100%;padding:16px;border-radius:99px;background:transparent;border:1px solid #7b2ff7;color:#b98cff;font-size:16px;cursor:pointer}
-#loginScreen .brand{text-align:center;margin-top:16px;opacity:.85;font-weight:700}
-#consentBox{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;padding:18px}
-#consentBox.show{display:flex}
-#consentCard{width:100%;max-width:440px;max-height:85vh;overflow-y:auto;padding:24px;border-radius:28px;background:#141418;color:#fff;border:1px solid rgba(255,255,255,.12)}
-#consentCard h2{margin:0 0 12px;font-size:22px}
-#consentCard ul{padding-inline-start:20px;margin:8px 0 14px;line-height:1.7}
-button,.app,nav div,.gear,.row,.switch{transition:transform .15s ease,opacity .15s ease!important;cursor:pointer}
-button:active,.app:active,nav div:active,.gear:active{transform:scale(.94)!important;opacity:.8}
-.verifiedM{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#22c55e;color:#fff;font-size:12px;font-weight:800;vertical-align:middle;margin-inline-start:5px}
-
-#splash{position:fixed;inset:0;background:radial-gradient(circle at 50% 42%,#1b1c26,#09090d 72%);z-index:999;overflow:hidden;display:grid;place-items:center;transition:opacity .55s ease}
-#splash.hide{opacity:0;pointer-events:none}
-#splashLogo{width:124px;height:124px;border-radius:34px;position:relative;z-index:4;box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.18)}
-#splashLogo.shake{animation:modShake .68s cubic-bezier(.36,.07,.19,.97) both}
-@keyframes modShake{
-0%,100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
-15%{transform:translate3d(-12px,-4px,0) rotate(-6deg) scale(1.06)}
-30%{transform:translate3d(12px,3px,0) rotate(6deg) scale(1.08)}
-45%{transform:translate3d(-9px,2px,0) rotate(-4deg) scale(1.04)}
-60%{transform:translate3d(8px,-2px,0) rotate(3deg) scale(1.03)}
-75%{transform:translate3d(-4px,1px,0) rotate(-1.5deg) scale(1.01)}
-}
-#splashName{position:absolute;margin-top:198px;color:#fff;font-size:32px;font-weight:800;z-index:4;letter-spacing:.5px}
-.glassIcon{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:19px;display:grid;place-items:center;z-index:3;backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 1px 1px rgba(255,255,255,.65),0 10px 28px rgba(0,0,0,.45);overflow:hidden;will-change:transform,opacity}
-.glassIcon::after{content:'';position:absolute;inset:-40% -20%;background:linear-gradient(125deg,rgba(255,255,255,.55),transparent 48%);transform:rotate(-15deg);pointer-events:none}
-.glassIcon svg{width:34px;height:34px;position:relative;z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
-.glassShard{position:absolute;left:50%;top:50%;z-index:5;clip-path:polygon(50% 0%,100% 38%,76% 100%,18% 82%,0% 32%);border:1px solid rgba(255,255,255,.65);box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;will-change:transform,opacity}
-
-#toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:700;z-index:1200;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;box-shadow:0 10px 28px rgba(0,0,0,.28)}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-body.dark #toast{background:#fff;color:#111}
+.desc button{background:none;border:none;color:var(--accent);font-weight:700;margin-top:6px;cursor:pointer}
+.detailHeadRow{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.detailHeadRow h2{margin:0}
+#favBtn{background:var(--card);border:.5px solid var(--sep);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer}
+.adminBtns{display:none;gap:8px;margin-top:10px}.adminBtns button{flex:1;padding:12px;border:none;border-radius:999px;font-weight:700;cursor:pointer}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:12px 0 4px;padding-bottom:6px;scrollbar-width:none;white-space:nowrap}
+.tabs div{font-size:13px;font-weight:600;color:var(--muted);background:var(--card);border:.5px solid var(--sep);padding:7px 14px;border-radius:999px;cursor:pointer}
+.tabs div.active{background:var(--accent);color:#fff}
+.appleAccountCard{background:var(--card);border:.5px solid var(--sep);border-radius:18px;padding:22px 18px;text-align:center}
+#coverBox{height:110px;border-radius:28px 28px 14px 14px;background:var(--hero);background-size:cover;background-position:center;margin:-18px -18px 14px}
+.avatarWrap{position:relative;width:88px;margin:auto;cursor:pointer}
+.avatar{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:var(--card-2);border:.5px solid var(--sep);overflow:hidden;font-size:34px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.camBadge{position:absolute;bottom:0;inset-inline-end:0;width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;border:2.5px solid var(--card)}
+.camBadge svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2}
+.pencil{cursor:pointer;opacity:.65;margin-inline-start:6px;display:inline-flex;vertical-align:middle}
+.pencil svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.adminBadge{display:none;background:rgba(10,132,255,.16);color:var(--accent);font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:999px;margin-top:6px}
+.appleStats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;background:var(--card-2);border:.5px solid var(--sep);border-radius:14px;overflow:hidden}
+.appleStats>div{padding:12px 6px}.appleStats b{display:block;font-size:17px}.appleStats small{color:var(--muted);font-size:11px}
+.appleGrouped{margin-top:12px;background:var(--card);border:.5px solid var(--sep);border-radius:16px;overflow:hidden}
+.appleItem{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:.5px solid var(--sep);cursor:pointer;font-size:15px}
+.appleItem:last-child{border-bottom:none}.appleItem span.sub{color:var(--muted);font-size:13px}
 #editBox{display:none!important}
+input.inp,select.inp,textarea.inp{width:100%;padding:12px 14px;margin:6px 0;border-radius:12px;border:.5px solid var(--sep);background:var(--card-2);color:var(--text);font-size:15px;outline:none}
+.group{background:var(--card);border:.5px solid var(--sep);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:.5px solid var(--sep);cursor:pointer}
+.row:last-child{border-bottom:none}.row small{color:var(--muted);display:block;margin-top:2px;font-size:12px}.row .val{color:var(--muted)}
+.switch{width:50px;height:30px;border-radius:999px;background:rgba(120,120,128,.35);position:relative;transition:.2s;flex-shrink:0}
+.switch::after{content:'';position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:#34c759}.switch.on::after{transform:translateX(-20px)}
+body.no-anim *{animation:none!important;transition:none!important}
+body.roundIcons .icon,body.roundIcons .heroIcon{border-radius:50%}
+body.hideDl .info small,body.hideDl .listCard small{display:none}
+body.cols3 .grid{grid-template-columns:repeat(3,1fr)}body.cols5 .grid{grid-template-columns:repeat(5,1fr);gap:14px 6px}
+body.fontSm{font-size:14px}body.fontLg{font-size:18px}
+.empty{text-align:center;padding:34px 0;color:var(--muted);grid-column:1/-1;width:100%}
+.userRow{padding:12px 4px;border-bottom:.5px solid var(--sep);font-size:13.5px;line-height:1.65}
+.userRow small{color:var(--muted);display:block}
+.userHead{display:flex;gap:10px;align-items:center}
+.userHead img,.userHead .uPh{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--card-2);display:grid;place-items:center;flex-shrink:0}
+.mailBtn{background:var(--accent);border:none;color:#fff;padding:7px 14px;border-radius:999px;font-weight:700;margin-top:6px;cursor:pointer}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.statGrid div{background:var(--card-2);border-radius:14px;padding:14px;text-align:center}
+.statGrid b{font-size:20px;display:block}.statGrid small{color:var(--muted)}
+.notif{padding:14px 16px;margin-bottom:8px;border-radius:14px;background:var(--card);border:.5px solid var(--sep)}
+.notif p{color:var(--muted);margin-top:4px}
+.adminSec{border-radius:14px;margin-top:10px;padding:0 16px;background:var(--card);border:.5px solid var(--sep)}
+.adminSec summary{list-style:none;display:flex;justify-content:space-between;padding:14px 0;font-weight:700;cursor:pointer}
+.adminSec summary::-webkit-details-marker{display:none}.adminSec>div{padding-bottom:14px}
+.comment{margin-bottom:12px}.commentRow{display:flex;gap:8px;align-items:flex-start}
+.comment .cAvatar{width:36px;height:36px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;flex-shrink:0;overflow:hidden}
+.comment .cAvatar img{width:100%;height:100%;object-fit:cover}
+.comment.devComment .cAvatar{border:2px solid #22c55e}
+.comment .cBodyCol{flex:1;min-width:0}
+.comment .bubble{background:var(--card);border:.5px solid var(--sep);border-radius:16px;padding:9px 12px}
+.comment.devComment .bubble{border-color:#22c55e}
+.comment .cTop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.verCheck{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#22c55e;color:#fff;font-size:10px;font-weight:900}
+.comment .stars{color:#ff9f0a;font-size:11px}
+.comment .del{margin-inline-start:auto;background:none;border:none;cursor:pointer;color:inherit}
+.comment .cActions{display:flex;align-items:center;gap:12px;padding:4px 6px 0;font-size:11.5px;font-weight:700;color:var(--muted)}
+.starPick{font-size:28px;color:var(--sep);cursor:pointer;letter-spacing:5px;text-align:center}
+.starPick .on{color:#ff9f0a}
+.reactBtn,.replyBtn,.toggleRepliesBtn{background:none;border:none;font-size:11.5px;font-weight:700;cursor:pointer;color:inherit}
+.reactBtn.mine{color:var(--accent)}.toggleRepliesBtn{color:#22c55e}
+#reactPicker{position:fixed;z-index:300;background:var(--card);border:.5px solid var(--sep);border-radius:999px;padding:6px 10px;display:none;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#reactPicker span{font-size:26px;cursor:pointer}
+.replies{display:none;margin-top:6px;margin-inline-start:10px;border-inline-start:2px solid #22c55e;padding-inline-start:8px;flex-direction:column;gap:6px}
+.replies.open{display:flex}
+.replyItem{display:flex;gap:6px;font-size:12.5px}
+.replyItem .rAv{width:26px;height:26px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.replyItem .rAv img{width:100%;height:100%;object-fit:cover}
+.replyItem .rBubble{background:var(--card);border:.5px solid var(--sep);padding:6px 10px;border-radius:12px;flex:1}
+.mention{color:var(--accent);font-weight:700;direction:ltr;unicode-bidi:isolate}
+.replyForm{display:none;gap:6px;margin-top:6px;margin-inline-start:10px}
+.replyForm.show{display:flex}
+.replyForm input{flex:1;padding:8px 12px;border-radius:999px;border:.5px solid var(--sep);background:var(--card);color:var(--text);outline:none}
+.replyForm button{border:none;border-radius:999px;padding:0 14px;font-weight:700;background:var(--accent);color:#fff;cursor:pointer}
+nav{position:fixed;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-around;padding:6px;border-radius:22px;background:rgba(22,24,29,.92);backdrop-filter:blur(18px);border:.5px solid var(--sep);z-index:60}
+body.light nav{background:rgba(255,255,255,.92)}
+nav div{flex:1;text-align:center;font-size:10.5px;color:var(--muted);padding:4px 0;cursor:pointer}
+nav div.active{color:var(--accent);font-weight:700}
+nav svg{width:22px;height:22px;display:block;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8}
+#loginScreen{position:fixed;inset:0;background:#0d0e11;color:#fff;z-index:200;padding:24px 18px;display:none;flex-direction:column}
+#loginScreen.show{display:flex}
+#loginScreen .logoBig{width:104px;height:104px;border-radius:26px;object-fit:cover;margin:48px auto 36px}
+#loginScreen input{width:100%;padding:15px;margin-bottom:10px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-size:16px;outline:none}
+#loginScreen .loginBtn{width:100%;padding:15px;border:none;border-radius:999px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+#loginScreen .forgot{text-align:center;margin-top:14px;color:var(--accent);cursor:pointer}
+#loginScreen .spacer{flex:1}
+#loginScreen .signupBtn{width:100%;padding:14px;border-radius:999px;background:rgba(10,132,255,.16);border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer}
+#consentBox{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:center;justify-content:center;padding:18px}
+#consentBox.show{display:flex}
+#consentCard{width:100%;max-width:430px;padding:22px;border-radius:20px;background:#16181d;color:#fff;border:1px solid rgba(255,255,255,.14)}
+#splash{position:fixed;inset:0;background:#0d0e11;color:#fff;z-index:999;display:grid;place-items:center;transition:opacity .45s}
+#splash.hide{opacity:0;pointer-events:none}
+#splashLogo{width:110px;height:110px;border-radius:28px}
+#splashName{position:absolute;margin-top:175px;font-size:28px;font-weight:800}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(16px);background:#1c1c1e;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:700;z-index:1200;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.playCard{background:#101216;border-radius:28px;padding:18px;margin-bottom:12px}
+.playAccount{display:flex;align-items:center;gap:14px;text-align:right}
+.playAccount .avatarWrap{margin:0;flex-shrink:0}
+.playAccount .avatar{width:64px;height:64px;font-size:28px}
+.playAccountInfo{flex:1;min-width:0}
+.playAccountInfo h2{margin:0;font-size:20px}
+.playChevron{width:38px;height:38px;border-radius:50%;background:#2a2d33;display:grid;place-items:center;font-size:18px;cursor:pointer;flex-shrink:0}
+.playPill{background:#101216;border-radius:999px;padding:16px 18px;margin-bottom:12px;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px}
+.playMenu{background:#101216;border-radius:28px;overflow:hidden;margin-bottom:12px}
+.playItem{display:flex;align-items:center;gap:16px;padding:17px 18px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;font-size:15px}
+.playItem:last-child{border-bottom:none}
+.playItem .ic{font-size:20px;width:24px;text-align:center}
+.playItem .sub{margin-inline-start:auto;color:var(--muted);font-size:13px}
+.pointsBar{height:4px;background:#33363d;border-radius:99px;margin:14px 0 8px;overflow:hidden}
+.pointsBar div{height:100%;width:8%;background:#e8a15c;border-radius:99px}
+body.light .playCard,body.light .playPill,body.light .playMenu{background:#fff}
+.playAccount .avatarWrap{width:64px;height:64px}
 </style>
 </head>
 <body>
-<div id="splash">
-<img src="logo.png" id="splashLogo" alt="Mod">
-<div id="splashName">Mod</div>
+<div id="splash"><img src="logo.png" id="splashLogo"><div id="splashName">Mod</div></div>
+<div id="consentBox"><div id="consentCard"><h2>شروط الاستخدام</h2><p style="font-size:14px;line-height:1.7;margin:8px 0">باستخدامك لمتجر Mod أنت موافق على الشروط البسيطة دي: معلومات الجهاز الأساسية للتحقق من التوافق، وعدم الاطلاع على ملفاتك الشخصية.</p><div style="display:flex;gap:10px;margin-top:14px"><button id="agreeBtn" class="btn" style="flex:1">موافق</button><button id="refuseBtn" class="btn2" style="flex:1">رفض</button></div></div></div>
+<div class="storeBar">
+<button class="barBtn" onclick="go('settings')">☰</button>
+<div class="storeLogo" onclick="go('home')"><img src="logo.png"><span>Mod Store</span></div>
+<div class="barRight"><button class="barBtn" onclick="go('notifs');markNotifsRead()">🔔<span class="badge" id="notifBadge">0</span></button><button class="barBtn" onclick="go('profile')">👤</button></div>
 </div>
-
-<div id="consentBox">
-<div id="consentCard">
-<h2>شروط الاستخدام</h2>
-<div style="font-size:14px;opacity:.9;line-height:1.7">
-<p>مرحباً بك في متجرنا. باستخدامك للتطبيق، أنت موافق على الشروط البسيطة دي:</p>
-<p><b>1. معلومات الجهاز</b><br>عشان نقدر نعرض ليك التطبيقات المناسبة لتلفونك، التطبيق ممكن يطلع على معلومات بسيطة عن جهازك زي:</p>
-<ul>
-<li>نوع الجهاز والموديل</li>
-<li>إصدار الأندرويد</li>
-<li>المساحة الفاضية في تلفونك</li>
-</ul>
-<p>المعلومات دي بنستخدمها بس عشان نتأكد إنو التطبيق أو اللعبة حتشتغل عندك بدون مشاكل، وما بنشاركها مع أي جهة تانية.</p>
-<p><b>2. الخصوصية</b><br>نحنا ما بنطلع على صورك، ولا ملفاتك الشخصية، ولا رسائلك، ولا جهات اتصالك.</p>
-<p><b>3. التحميل والتثبيت</b><br>لما تحمل تطبيق من عندنا، تلفونك ممكن يطلب منك تسمح بالتثبيت من مصادر غير معروفة، ودا إجراء عادي في الأندرويد.</p>
-<p><b>4. التحديثات</b><br>ممكن نرسل ليك إشعارات لما يتوفر تحديث جديد.</p>
-<p><b>5. المسؤولية</b><br>نحنا بنحاول دايماً نوفر ليك أحدث وأأمن النسخ، لكن استخدامك لأي تطبيق بكون على مسؤوليتك الشخصية.</p>
-</div>
-<div style="display:flex;gap:10px;margin-top:16px">
-<button id="agreeBtn" class="btn" style="flex:1">موافق</button>
-<button id="refuseBtn" class="btn btn2" style="flex:1">رفض</button>
-</div>
-</div>
-</div>
-
-<header>
-<div class="logo">Mod</div>
-<div style="display:flex;gap:10px">
-<div class="gear glass bell" onclick="go('notifs');markNotifsRead()">🔔<span class="badge" id="notifBadge">0</span></div>
-<div class="gear glass" onclick="go('settings')">⚙️</div>
-</div>
-</header>
-
-<div id="updBar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:998;background:#2d9bff;color:#fff;padding:12px;text-align:center;font-weight:700;cursor:pointer">⬇️ في تحديث جديد، اضغط هنا للتحديث</div>
-
 <div id="loginScreen">
-<div class="lang" id="loginLang" onclick="cycleLang()">⌄ العربية</div>
-<img class="logoBig" src="logo.png" alt="Mod">
+<div style="text-align:center;color:var(--accent);font-weight:700;cursor:pointer" onclick="cycleLang()">العربية</div>
+<img class="logoBig" src="logo.png">
 <input id="lEmail" type="email" placeholder="البريد الإلكتروني">
 <input id="lPass" type="password" placeholder="كلمة السر">
 <button class="loginBtn" onclick="email.value=lEmail.value;pass.value=lPass.value;login()">تسجيل الدخول</button>
-<div class="forgot" onclick="forgotPass()">هل نسيت كلمة السر؟</div>
-<div class="spacer"></div>
+<div class="forgot" onclick="forgotPass()">هل نسيت كلمة السر؟</div><div class="spacer"></div>
 <button class="signupBtn" onclick="email.value=lEmail.value;pass.value=lPass.value;signup()">إنشاء حساب جديد</button>
-<div class="brand">Mod</div>
 </div>
-
 <section class="page active" id="home">
-<input class="search glass" id="searchBox" placeholder="ابحث عن تطبيق أو كتاب...">
+<input class="search" id="searchBox" placeholder="ابحث عن تطبيق أو كتاب...">
 <h2>عشان خاطرك</h2><div id="homeList" class="rowScroll"><div class="empty">جاري التحميل...</div></div>
 <h2>الكتب</h2><div id="homeBooks" class="rowScroll"></div>
 <h2>التطبيقات</h2><div id="homeApps" class="rowScroll"></div>
 <h2>الألعاب</h2><div id="homeGames" class="rowScroll"></div>
 <h2>الملفات</h2><div id="homeFiles" class="rowScroll"></div>
 </section>
-
 <section class="page" id="books">
-<div class="bookTop">
-<input class="search glass" id="bookSearch" placeholder="🔍 البحث عن الكتب">
-<div class="bookAvatar glass" id="bookAvatar" onclick="go('profile')">👤</div>
-</div>
+<div class="bookTop"><input class="search" id="bookSearch" placeholder="🔍 البحث عن الكتب"><div class="icon" id="bookAvatar" style="width:40px;height:40px;border-radius:50%;flex-shrink:0" onclick="go('profile')">👤</div></div>
 <div class="tabs" id="bookTabs">
 <div class="active" onclick="setBookTab('ebook',this)">الكتب الإلكترونية</div>
-<div onclick="setBookTab('audio',this)">الكتب المسموعة</div>
-<div onclick="setBookTab('study',this)">كتب دراسة PDF</div>
-<div onclick="setBookTab('all',this)">الأنواع</div>
+<div onclick="setBookTab('audio',this)">المسموعة</div>
+<div onclick="setBookTab('study',this)">دراسة PDF</div>
+<div onclick="setBookTab('all',this)">الكل</div>
 <div onclick="setBookTab('top',this)">الأكثر تحميلاً</div>
 <div onclick="setBookTab('files',this)">الملفات</div>
 </div>
-<div id="booksList" class="grid" style="margin-top:16px"></div>
+<div id="booksList" class="grid" style="margin-top:14px"></div>
 </section>
-
 <section class="page" id="games"><h2>الألعاب</h2><div id="gamesList" class="grid"></div></section>
 <section class="page" id="apps"><h2>التطبيقات</h2><div id="appsList" class="grid"></div></section>
 <section class="page" id="files"><h2>الملفات</h2><div id="filesList" class="grid"></div></section>
-
 <section class="page" id="detail">
-<div class="back glass" onclick="go('home')">›</div>
-<div class="banner" id="dBanner"></div>
-<div class="dTop">
-<div class="dIcon" id="dIcon">?</div>
-<div><h1 id="dName"></h1><p id="dVersion"></p></div>
-<button id="favBtn" onclick="toggleFav()">🤍</button>
+<div class="appHero"><div class="heroRow"><div class="heroIcon" id="dIcon">M</div>
+<div class="heroInfo"><h1 id="dName">Mod</h1><div class="catLine" id="dVersion">تطبيقات</div><div class="freeLine">حر</div>
+<button class="heroDlBtn" onclick="downloadApp()"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg><span id="dlText">تنزيل</span></button>
+</div></div></div>
+<div class="metricsBar">
+<div><small><span id="dDl">0</span> تنزيل</small><b id="dRating">-</b><div class="starsTxt">★★★★★</div></div>
+<div><small>التصنيف العمري</small><b>4+</b><div class="subTxt">سنين</div></div>
+<div><small>فئة</small><div style="font-size:18px;font-weight:700">▣</div><div class="subTxt" id="dCatSmall">تطبيقات</div></div>
 </div>
-<div class="stats glass">
-<div><b id="dRating">-</b><small>⭐ التقييم</small></div>
-<div><b id="dDl">0</b><small>التنزيلات</small></div>
-<div><b id="dSize">-</b><small>الحجم</small></div>
-<div><b id="dDate">-</b><small>آخر تحديث</small></div>
-</div>
-<button class="installBtn" id="installBtn" onclick="downloadApp()">تثبيت</button>
-<div class="adminBtns" id="adminBtns">
-<button style="background:rgba(0,0,0,.07);color:#111" onclick="editApp()">تعديل</button>
-<button style="background:#111;color:#fff" onclick="deleteApp()">حذف</button>
-</div>
-<h2>صور من التطبيق</h2><div class="shots" id="dShots"></div>
-<h2>الوصف</h2>
-<div class="desc glass" id="dDescBox"><p id="dDesc"></p><button onclick="dDescBox.classList.toggle('open');this.textContent=dDescBox.classList.contains('open')?'اقرأ أقل':'اقرأ أكثر'">اقرأ أكثر</button></div>
-<h2>التعليقات والتقييم</h2>
-<div class="glass" style="padding:18px;border-radius:22px;margin-bottom:14px">
-<div class="starPick" id="starPick"></div>
-<textarea class="inp" id="cText" rows="2" placeholder="اكتب تعليقك..."></textarea>
-<button class="btn" style="width:100%;padding:13px" onclick="sendComment()">نشر التعليق</button>
-</div>
+<div class="shots" id="dShots"></div>
+<div class="compatBar"><span>أندرويد، ويب • <span id="dSize">-</span> • <span id="dDate">-</span></span><span>⌄</span></div>
+<div class="desc" id="dDescBox"><p id="dDesc"></p><button onclick="dDescBox.classList.toggle('open');this.textContent=dDescBox.classList.contains('open')?'اقرأ أقل':'اقرأ أكثر'">اقرأ أكثر</button></div>
+<div class="adminBtns" id="adminBtns"><button class="btn2" onclick="editApp()">تعديل</button><button style="background:#ff3b30;color:#fff" onclick="deleteApp()">حذف</button></div>
+<div class="detailHeadRow"><h2>التعليقات والتقييم</h2><button id="favBtn" onclick="toggleFav()">🤍</button></div>
+<div class="glass" style="padding:14px;margin-bottom:12px"><div class="starPick" id="starPick"></div><textarea class="inp" id="cText" rows="2" placeholder="اكتب تعليقك..."></textarea><button class="btn" style="width:100%" onclick="sendComment()">نشر التعليق</button></div>
 <div id="commentsList"></div>
 <h2>شبيهة ليها</h2><div id="similarList" class="rowScroll"></div>
 </section>
-
 <section class="page" id="profile">
-<div class="profile glass">
-<div class="avatarWrap" id="avatarWrap">
-<div class="avatar" id="avatarBox"><svg viewBox="0 0 24 24" width="52" height="52" fill="#1a73e8"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 20.5c1.4-4.6 4.6-6.5 8.5-6.5s7.1 1.9 8.5 6.5z"/></svg></div>
-<div class="camBadge" id="camBadge"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+
+
+<div class="playCard">
+<div id="coverBox"></div>
+<div class="playAccount">
+<div class="avatarWrap" id="avatarWrap"><div class="avatar" id="avatarBox">👤</div><div class="camBadge"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div></div>
+<div class="playAccountInfo">
+<h2 id="userName">ضيف</h2>
+<p id="userHint" style="color:var(--muted);font-size:13px">حساب Mod</p>
+<p id="userHandle" style="color:var(--accent);font-size:13px"></p>
 </div>
-<div><h2 id="userName" style="margin:16px 0 2px">ضيف</h2><span class="pencil" id="penBtn"><svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></span></div>
+<span class="pencil" id="penBtn"><svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></span>
+<div class="playChevron" onclick="go('settings')">⌄</div>
+</div>
 <div><span class="adminBadge" id="adminBadge">👑 أدمن</span></div>
-<p id="userHint" style="opacity:.55;margin:8px 0 6px">سجل دخولك</p>
-<div class="myStats glass" id="myStats" style="display:none">
+<p id="userBio" style="font-size:14px;margin-top:10px"></p>
+<p id="userMeta" style="color:var(--muted);font-size:12px;margin-top:4px"></p>
+<div id="userLinks" style="display:flex;gap:8px;margin-top:10px"></div>
+<div class="appleStats" id="myStats" style="display:none">
 <div><b id="statPosts">0</b><small>منشور</small></div>
 <div><b id="statUsers">-</b><small>مستخدم</small></div>
 <div><b id="statDownloads">0</b><small>تحميل</small></div>
 </div>
-<div id="authBox">
-<input class="inp" id="email" type="email" placeholder="الإيميل">
+<div id="authBox" style="margin-top:12px">
+<input class="inp" id="email" type="email" placeholder="البريد الإلكتروني">
 <input class="inp" id="pass" type="password" placeholder="كلمة المرور">
-<div style="display:flex;gap:10px;margin-top:10px">
-<button class="btn" style="flex:1.2;padding:15px" onclick="login()">تسجيل الدخول</button>
-<button class="btn btn2" style="flex:1;padding:15px" onclick="signup()">حساب جديد</button>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1.2" onclick="login()">تسجيل الدخول</button><button class="btn2" style="flex:1" onclick="signup()">حساب جديد</button></div>
 </div>
-</div>
-<div id="editBox" style="margin-top:16px;text-align:right">
-<b style="font-size:15px">تعديل حسابي</b>
-<input class="inp" id="uNameInput" placeholder="اسم المستخدم">
-<input class="inp" id="uPhotoFile" type="file" accept="image/*">
-<button class="btn" style="width:100%;padding:14px" onclick="saveProfile()">حفظ التعديلات</button>
-</div>
+<div id="editBox"><input class="inp" id="uNameInput"><input class="inp" id="uPhotoFile" type="file" accept="image/*"></div>
 </div>
 
+<div class="playPill" onclick="go('settings')"><span>⚙️</span><span>إدارة حسابك على Mod</span></div>
+<div class="playPill" onclick="toast('Mod Pass جاي قريب ✨')"><span>✦</span><span>الاشتراك في Mod Pass</span></div>
+
+<div class="playCard">
+<div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">🥉</span><b>للمستوى البرونزي Mod Points</b><span style="margin-inline-start:auto">◆</span></div>
+<div class="pointsBar"><div id="pointsFill"></div></div>
+<p id="pointsTxt" style="color:var(--muted);font-size:13px">١٥٠ نقطة للوصول إلى "المستوى الفضّي"</p>
+</div>
+
+<div class="playMenu">
+<div class="playItem" onclick="go('apps')"><span class="ic">▦</span>إدارة التطبيقات والأجهزة</div>
+<div class="playItem" onclick="go('notifs');markNotifsRead()"><span class="ic">🔔</span>الإشعارات والعروض<span class="sub" id="menuNotifCount"></span></div>
+<div class="playItem" onclick="enableNotifs()"><span class="ic">📣</span>تفعيل الإشعارات الفورية</div>
+<div class="playItem" onclick="go('books')"><span class="ic">📁</span>المكتبة</div>
+<div class="playItem" onclick="toast('Mod Pass جاي قريب ✨')"><span class="ic">🎟️</span>Mod Pass<span class="sub">عروض أسبوعية</span></div>
+<div class="playItem" onclick="shareMod()"><span class="ic">🏪</span>شارك متجر Mod</div>
+</div>
+
+<div class="playMenu">
+<div class="playItem" onclick="go('settings')"><span class="ic">🛡️</span>التخصيص في Mod</div>
+<div class="playItem" onclick="go('settings')"><span class="ic">⚙️</span>الإعدادات</div>
+<div class="playItem" onclick="go('settings')"><span class="ic">؟</span>المساعدة والملاحظات</div>
+</div>
 <div id="adminBox" style="display:none">
-<details class="adminSec glass"><summary>➕ إضافة تطبيق أو كتاب</summary><div>
+<details class="adminSec"><summary>➕ إضافة تطبيق أو كتاب</summary><div>
 <input class="inp" id="aName" placeholder="الاسم">
 <select class="inp" id="aCat"><option value="apps">تطبيق</option><option value="games">لعبة</option><option value="books">كتاب</option><option value="files">ملف</option></select>
 <select class="inp" id="aType"><option value="ebook">كتاب إلكتروني</option><option value="audio">كتاب مسموع</option><option value="study">كتاب دراسة PDF</option></select>
 <input class="inp" id="aLink" placeholder="رابط التحميل">
-<input class="inp" id="aIcon" placeholder="رابط الأيقونة أو غلاف الكتاب (اختياري)">
-<input class="inp" id="aIconFile" type="file" accept="image/*">
-<input class="inp" id="aBanner" placeholder="رابط الصورة الكبيرة (اختياري)">
-<input class="inp" id="aBannerFile" type="file" accept="image/*">
-<input class="inp" id="aShots" placeholder="روابط صور الشاشة، افصل بينها بفاصلة (اختياري)">
-<input class="inp" id="aShotsFile" type="file" accept="image/*" multiple>
-<input class="inp" id="aVersion" placeholder="الإصدار أو الصف مثال: الصف الثالث (اختياري)">
-<input class="inp" id="aRating" placeholder="التقييم مثال 4.5 (اختياري)">
-<input class="inp" id="aSize" placeholder="الحجم مثال 25 MB">
+<input class="inp" id="aIcon" placeholder="رابط الأيقونة"><input class="inp" id="aIconFile" type="file" accept="image/*">
+<input class="inp" id="aBanner" placeholder="رابط البنر"><input class="inp" id="aBannerFile" type="file" accept="image/*">
+<input class="inp" id="aShots" placeholder="صور الشاشة مفصولة بفاصلة"><input class="inp" id="aShotsFile" type="file" accept="image/*" multiple>
+<input class="inp" id="aVersion" placeholder="الإصدار"><input class="inp" id="aRating" placeholder="التقييم"><input class="inp" id="aSize" placeholder="الحجم">
 <textarea class="inp" id="aDesc" placeholder="الوصف"></textarea>
-<button class="btn" style="width:100%;padding:14px" onclick="addApp()">نشر</button>
+<button class="btn" style="width:100%" onclick="addApp()">نشر</button>
 </div></details>
-<details class="adminSec glass"><summary>🛡️ طلبات المطوّرين</summary><div>
-<button class="btn btn2" style="padding:14px" onclick="loadDevRequests()">عرض الطلبات</button>
-<div id="devReqList"></div>
-</div></details>
-<details class="adminSec glass"><summary>🔔 نشر تحديث</summary><div>
-<input class="inp" id="uTitle" placeholder="عنوان التحديث">
-<textarea class="inp" id="uBody" placeholder="تفاصيل التحديث"></textarea>
-<button class="btn" style="width:100%;padding:14px" onclick="sendUpdate()">نشر الإشعار 🔔</button>
-</div></details>
-<details class="adminSec glass"><summary>📊 الإحصائيات</summary><div>
-<button class="btn btn2" style="padding:14px" onclick="loadStats()">عرض الإحصائيات</button>
-<div id="statsBox"></div>
-</div></details>
-<details class="adminSec glass"><summary>👥 الحسابات</summary><div>
-<button class="btn btn2" style="padding:14px" onclick="loadUsers()">عرض الحسابات</button>
-<button class="btn btn2" style="margin-top:8px;padding:14px" onclick="mailAll()">📧 مراسلة الكل</button>
-<div id="usersList"></div>
-</div></details>
-<details class="adminSec glass"><summary>📍 الزيارات</summary><div>
-<button class="btn btn2" style="padding:14px" onclick="loadVisits()">عرض الزيارات</button>
-<div id="visitsList"></div>
-</div></details>
-<details class="adminSec glass"><summary>💬 الملاحظات</summary><div>
-<button class="btn btn2" style="padding:14px" onclick="loadFeedback()">عرض الملاحظات</button>
-<div id="fbList"></div>
-</div></details>
+<details class="adminSec"><summary>🛡️ طلبات المطوّرين</summary><div><button class="btn2" onclick="loadDevRequests()">عرض الطلبات</button><div id="devReqList"></div></div></details>
+<details class="adminSec"><summary>🔔 نشر تحديث</summary><div><input class="inp" id="uTitle" placeholder="العنوان"><textarea class="inp" id="uBody" placeholder="التفاصيل"></textarea><button class="btn" style="width:100%" onclick="sendUpdate()">نشر</button></div></details>
+<details class="adminSec"><summary>📊 الإحصائيات</summary><div><button class="btn2" onclick="loadStats()">عرض الإحصائيات</button><div id="statsBox"></div></div></details>
+<details class="adminSec"><summary>👥 الحسابات</summary><div><button class="btn2" onclick="loadUsers()">عرض الحسابات</button><button class="btn2" style="margin-top:6px" onclick="mailAll()">مراسلة الكل</button><div id="usersList"></div></div></details>
+<details class="adminSec"><summary>📍 الزيارات</summary><div><button class="btn2" onclick="loadVisits()">عرض الزيارات</button><div id="visitsList"></div></div></details>
+<details class="adminSec"><summary>💬 الملاحظات</summary><div><button class="btn2" onclick="loadFeedback()">عرض الملاحظات</button><div id="fbList"></div></div></details>
 </div>
-<button class="btn" onclick="enableNotifs()">تفعيل الإشعارات 🔔</button>
-<button class="btn btn2" id="logoutBtn" onclick="logout()" style="display:none;margin-top:auto!important;background:none!important;border:none!important;color:#e02424!important;font-size:17px;font-weight:700;padding:18px!important;box-shadow:none!important">تسجيل خروج</button>
+<button id="logoutBtn" onclick="logout()" style="display:none;margin-top:auto;background:none;border:none;color:#ff453a;font-size:16px;font-weight:700;padding:16px;cursor:pointer">تسجيل خروج</button>
 </section>
-
-<section class="page" id="notifs">
-<h2 style="font-size:26px;margin:18px 2px 12px">الإشعارات</h2>
-<div id="notifList"><div class="empty">لسة ما في تحديثات</div></div>
-</section>
-
+<section class="page" id="notifs"><h2>الإشعارات</h2><div id="notifList"><div class="empty">لسة ما في تحديثات</div></div></section>
 <section class="page" id="settings">
-<h2 style="font-size:26px;margin:18px 2px 12px" data-i18n="settings">الإعدادات</h2>
-<div class="group glass">
-<div class="row" onclick="toggleRowSwitch('swDark','dark')"><div><b data-i18n="dark">الوضع الغامق</b><small data-i18n="darkSub">أسود ورمادي</small></div><div class="switch" id="swDark"></div></div>
-<div class="row" onclick="toggleRowSwitch('swAnim','anim')"><div><b data-i18n="anim">الحركة</b><small data-i18n="animSub">الأنيميشن في الصفحات</small></div><div class="switch on" id="swAnim"></div></div>
-<div class="row" onclick="toggleWifi()"><div><b data-i18n="wifi">التحميل بالواي فاي بس</b><small data-i18n="wifiSub">ينبهك قبل التحميل</small></div><div class="switch" id="swWifi"></div></div>
-<div class="row" onclick="cycleSet('font')"><div><b data-i18n="font">حجم الخط</b><small data-i18n="fontSub">صغير، متوسط، كبير</small></div><div class="val" id="valFont">متوسط</div></div>
-<div class="row" onclick="cycleSet('cols')"><div><b data-i18n="cols">عدد الأعمدة</b><small data-i18n="colsSub">في صفحات التطبيقات والألعاب</small></div><div class="val" id="valCols">4</div></div>
-<div class="row" onclick="cycleLang()"><div><b data-i18n="lang">اللغة</b><small data-i18n="langSub">عربي أو English</small></div><div class="val" id="valLang">العربية</div></div>
-<div class="row" onclick="devForm.style.display=devForm.style.display=='none'?'block':'none'">
-<div><b>التحويل لحساب مطوّر</b><small id="devStatus">ارفع تطبيقات وألعاب في Mod</small></div>
-<div style="opacity:.4;font-size:20px">›</div></div>
-<div id="devForm" style="display:none;padding:6px 2px 14px">
-<input class="inp" id="dvName" placeholder="الاسم الكامل">
-<input class="inp" id="dvPhone" placeholder="رقم الواتساب">
-<input class="inp" id="dvCountry" placeholder="البلد والمدينة">
+<h2>إعدادات الحساب والمظهر</h2>
+<div class="glass" style="padding:14px;margin-bottom:12px">
+<h2 style="margin:0 0 8px;font-size:17px">إعدادات الحساب</h2>
+<input class="inp" id="acName" placeholder="الاسم">
+<input class="inp" id="acUsername" placeholder="اسم المستخدم بدون @">
+<textarea class="inp" id="acBio" rows="2" placeholder="نبذة عنك"></textarea>
+<input class="inp" id="acCountry" placeholder="البلد والمدينة">
+<input class="inp" id="acWhatsapp" placeholder="رقم الواتساب">
+<input class="inp" id="acInsta" placeholder="حساب انستا بدون @">
+<label style="font-size:13px;color:var(--muted)">صورة الغلاف</label>
+<input class="inp" id="acCoverFile" type="file" accept="image/*">
+<button class="btn" style="width:100%" onclick="saveAccount()">حفظ الحساب</button>
+<button class="btn2" style="margin-top:8px" onclick="forgotPass()">تغيير كلمة السر بالإيميل</button>
+</div>
+<div class="group">
+<div class="row" onclick="toggleLight()"><div><b>الوضع الفاتح</b><small>مثل لقطة App Store الفاتحة</small></div><div class="switch" id="swLight"></div></div>
+<div class="row" onclick="toggleRowSwitch('swAnim','anim')"><div><b>الحركة</b><small>الأنيميشن</small></div><div class="switch on" id="swAnim"></div></div>
+<div class="row" onclick="toggleWifi()"><div><b>التحميل بالواي فاي بس</b></div><div class="switch" id="swWifi"></div></div>
+<div class="row" onclick="cycleSet('font')"><div><b>حجم الخط</b></div><div class="val" id="valFont">متوسط</div></div>
+<div class="row" onclick="cycleSet('cols')"><div><b>عدد الأعمدة</b></div><div class="val" id="valCols">4</div></div>
+<div class="row" onclick="cycleLang()"><div><b>اللغة</b></div><div class="val" id="valLang">العربية</div></div>
+<div class="row" onclick="devForm.style.display=devForm.style.display=='none'?'block':'none'"><div><b>التحويل لحساب مطوّر</b><small id="devStatus">ارفع تطبيقاتك في Mod</small></div><div class="val">›</div></div>
+<div id="devForm" style="display:none;padding:8px 16px 14px">
+<input class="inp" id="dvName" placeholder="الاسم الكامل"><input class="inp" id="dvPhone" placeholder="رقم الواتساب"><input class="inp" id="dvCountry" placeholder="البلد والمدينة">
 <select class="inp" id="dvType"><option>تطبيقات</option><option>ألعاب</option><option>كتب</option><option>كلها</option></select>
-<input class="inp" id="dvLink" placeholder="رابط شغلك قبل كده (اختياري)">
-<textarea class="inp" id="dvWhy" placeholder="ليه عايز تبقى مطوّر في Mod؟"></textarea>
-<label style="display:flex;gap:8px;font-size:14px;margin:8px 2px"><input type="checkbox" id="dvAgree"> أوافق على شروط المطوّرين</label>
-<button class="btn" style="width:100%;padding:14px" onclick="sendDevRequest()">إرسال الطلب</button>
+<input class="inp" id="dvLink" placeholder="رابط شغلك"><textarea class="inp" id="dvWhy" placeholder="ليه عايز تبقى مطوّر؟"></textarea>
+<label style="display:flex;gap:8px;font-size:13px;margin:6px 0"><input type="checkbox" id="dvAgree"> أوافق على الشروط</label>
+<button class="btn" style="width:100%" onclick="sendDevRequest()">إرسال الطلب</button>
 </div>
-<div class="row" onclick="toggleRowSwitch('swRound','round')"><div><b data-i18n="round">أيقونات دائرية</b><small data-i18n="roundSub">بدل المربعة</small></div><div class="switch" id="swRound"></div></div>
-<div class="row" onclick="toggleRowSwitch('swSolid','solid')"><div><b data-i18n="solid">تقليل الزجاج</b><small data-i18n="solidSub">خلفية ثابتة أوضح</small></div><div class="switch" id="swSolid"></div></div>
-<div class="row" onclick="toggleRowSwitch('swHideDl','hideDl')"><div><b data-i18n="hideDl">إخفاء عدد التحميلات</b><small data-i18n="hideDlSub">من تحت التطبيقات</small></div><div class="switch" id="swHideDl"></div></div>
-<div class="row" onclick="toggleRowSwitch('swConfirm','confirmDl')"><div><b data-i18n="confirmDl">تأكيد قبل التحميل</b><small data-i18n="confirmDlSub">يسألك قبل ما يبدأ</small></div><div class="switch" id="swConfirm"></div></div>
-<div class="row" onclick="if(confirm('تمسح المفضلة كلها؟')){localStorage.removeItem('favs');toast('اتمسحت المفضلة ✅')}"><div><b>مسح المفضلة</b><small>يحذف كل القلوب</small></div><div style="opacity:.4;font-size:20px">›</div></div>
-<div class="row" onclick="shareMod()"><div><b>شارك Mod</b><small>ابعت الرابط لصحابك</small></div><div style="opacity:.4;font-size:20px">›</div></div>
-<div class="row" onclick="resetSettings()"><div><b>إعادة تعيين الإعدادات</b><small>يرجع كل حاجة زي ما كانت</small></div><div style="opacity:.4;font-size:20px">›</div></div>
-<div class="row" onclick="toast('Mod — الإصدار 5.0')"><div><b>لمحة عن Mod</b><small>الإصدار 5.0</small></div><div style="opacity:.4;font-size:20px">›</div></div>
+<div class="row" onclick="toggleRowSwitch('swRound','round')"><div><b>أيقونات دائرية</b></div><div class="switch" id="swRound"></div></div>
+<div class="row" onclick="toggleRowSwitch('swHideDl','hideDl')"><div><b>إخفاء عدد التحميلات</b></div><div class="switch" id="swHideDl"></div></div>
+<div class="row" onclick="toggleRowSwitch('swConfirm','confirmDl')"><div><b>تأكيد قبل التحميل</b></div><div class="switch" id="swConfirm"></div></div>
+<div class="row" onclick="shareMod()"><div><b>شارك Mod</b></div><div class="val">›</div></div>
+<div class="row" onclick="resetSettings()"><div><b>إعادة تعيين الإعدادات</b></div><div class="val">›</div></div>
 </div>
-<div class="glass" style="padding:16px;margin-top:12px;border-radius:22px">
-<h2 style="margin-top:0;font-size:19px">ملاحظاتك عن Mod</h2>
-<textarea class="inp" id="fbText" rows="2" style="padding:12px 14px;font-size:15px" placeholder="اكتب ملاحظتك أو اقتراحك..."></textarea>
-<button class="btn" style="width:100%;padding:12px" onclick="sendFeedback()">إرسال للأدمن</button>
+<div class="glass" style="padding:14px;margin-top:12px">
+<h2 style="margin:0 0 8px;font-size:17px">ملاحظاتك عن Mod</h2>
+<textarea class="inp" id="fbText" rows="2" placeholder="اكتب ملاحظتك..."></textarea>
+<button class="btn" style="width:100%" onclick="sendFeedback()">إرسال للأدمن</button>
 </div>
 </section>
-
-<nav class="glass">
+<nav>
 <div onclick="go('games',this)"><svg viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 0 1 4 4.6c0 2-1.6 3.4-3.4 3.4-1 0-1.9-.5-2.6-1.3H7.9C7.2 16.5 6.3 17 5.4 17 3.6 17 2 15.6 2 13.6A4 4 0 0 1 6 9Z"/><path d="M7 12v3M5.5 13.5h3"/></svg>الألعاب</div>
 <div onclick="go('apps',this)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>التطبيقات</div>
 <div class="active" onclick="go('home',this)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>بحث</div>
 <div onclick="go('books',this)"><svg viewBox="0 0 24 24"><path d="M6 3h13v18H6z"/><path d="M6 3v18"/><path d="M10 7h5"/></svg>الكتب</div>
 <div onclick="go('profile',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>أنت</div>
 </nav>
-
-<div id="reactPicker"></div>
-<div id="toast"></div>
-
+<div id="reactPicker"></div><div id="toast"></div>
 <script>
-let bookTab='ebook',myRate=0,toastTimer=null,audioCtx=null;
-function toast(msg){
-const t=document.getElementById('toast');
-t.textContent=msg;t.classList.add('show');
-clearTimeout(toastTimer);
-toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
-}
-function go(id,el){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-if(el){document.querySelectorAll('nav div').forEach(n=>n.classList.remove('active'));el.classList.add('active');}
-window.scrollTo({top:0,behavior:'smooth'});
-}
-function setBookTab(tab,el){
-bookTab=tab;
-document.querySelectorAll('#bookTabs div').forEach(d=>d.classList.remove('active'));
-el.classList.add('active');
-if(window.render)render();
-}
-function drawStars(){
-starPick.innerHTML=[1,2,3,4,5].map(n=>`<span class="${n<=myRate?'on':''}" onclick="myRate=${n};drawStars()">★</span>`).join('');
-}
+let bookTab='ebook',myRate=0,toastTimer=null;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
+function go(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');if(el){document.querySelectorAll('nav div').forEach(n=>n.classList.remove('active'));el.classList.add('active')}window.scrollTo({top:0,behavior:'smooth'})}
+function setBookTab(tab,el){bookTab=tab;document.querySelectorAll('#bookTabs div').forEach(d=>d.classList.remove('active'));el.classList.add('active');if(window.render)render()}
+function drawStars(){starPick.innerHTML=[1,2,3,4,5].map(n=>`<span class="${n<=myRate?'on':''}" onclick="myRate=${n};drawStars()">★</span>`).join('')}
 drawStars();
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function cleanName(s){return (s||'').replace(/✓|Ⓜ|✔/g,'').trim()}
 function cleanText(s){return (s||'').replace(/^\s*(✓|Ⓜ|✔)\s*/gm,'').trim()}
-
 function getSet(){try{return JSON.parse(localStorage.getItem('settings')||'{}')}catch(e){return{}}}
 function saveSet(k,v){let s=getSet();s[k]=v;localStorage.setItem('settings',JSON.stringify(s));applySettings()}
-function toggleRowSwitch(swId,k){
-let s=getSet();
-let next=k=='anim'?(s.anim===false?true:false):!s[k];
-saveSet(k,next);
-}
-function toggleWifi(){
-let on=localStorage.getItem('wifiOnly')=='true';
-localStorage.setItem('wifiOnly',!on?'true':'false');
-applySettings();
-}
-function cycleSet(k){
-let s=getSet();
-if(k=='font')saveSet('font',!s.font||s.font=='md'?'lg':s.font=='lg'?'sm':'md');
-if(k=='cols')saveSet('cols',!s.cols||s.cols==4?5:s.cols==5?3:4);
-}
-function applySettings(){
-let s=getSet();
-document.body.classList.toggle('dark',!!s.dark);
+function toggleLight(){const on=!document.body.classList.contains('light');document.body.classList.toggle('light',on);localStorage.setItem('appleLight',on?'1':'0');swLight.classList.toggle('on',on)}
+if(localStorage.getItem('appleLight')==='1'){document.body.classList.add('light');swLight.classList.add('on')}
+function toggleRowSwitch(id,k){let s=getSet();saveSet(k,k=='anim'?(s.anim===false):!s[k])}
+function toggleWifi(){localStorage.setItem('wifiOnly',localStorage.getItem('wifiOnly')=='true'?'false':'true');applySettings()}
+function cycleSet(k){let s=getSet();if(k=='font')saveSet('font',!s.font||s.font=='md'?'lg':s.font=='lg'?'sm':'md');if(k=='cols')saveSet('cols',!s.cols||s.cols==4?5:s.cols==5?3:4)}
+function applySettings(){let s=getSet();
 document.body.classList.toggle('no-anim',s.anim===false);
 document.body.classList.toggle('roundIcons',!!s.round);
-document.body.classList.toggle('solid',!!s.solid);
 document.body.classList.toggle('hideDl',!!s.hideDl);
 document.body.classList.toggle('cols3',s.cols==3);
 document.body.classList.toggle('cols5',s.cols==5);
 document.body.classList.toggle('fontSm',s.font=='sm');
 document.body.classList.toggle('fontLg',s.font=='lg');
 let q=(id,on)=>{let e=document.getElementById(id);if(e)e.classList.toggle('on',!!on)};
-q('swDark',!!s.dark);
-q('swAnim',s.anim!==false);
-q('swWifi',localStorage.getItem('wifiOnly')=='true');
-q('swRound',!!s.round);
-q('swSolid',!!s.solid);
-q('swHideDl',!!s.hideDl);
-q('swConfirm',!!s.confirmDl);
-let lang=s.lang||'ar';
-valFont.textContent=s.font=='sm'?(lang=='en'?'Small':'صغير'):s.font=='lg'?(lang=='en'?'Large':'كبير'):(lang=='en'?'Medium':'متوسط');
-valCols.textContent=s.cols||4;
-valLang.textContent=lang=='en'?'English':'العربية';
-}
-function shareMod(){
-if(navigator.share)navigator.share({title:'Mod',text:'جرب Mod، تطبيقات وألعاب وكتب',url:location.href});
-else{navigator.clipboard.writeText(location.href);toast('اتنسخ الرابط ✅')}
-}
-function resetSettings(){if(confirm('ترجع الإعدادات كلها؟')){localStorage.removeItem('settings');localStorage.removeItem('wifiOnly');location.reload()}}
-
-const I18N={
-ar:{settings:'الإعدادات',dark:'الوضع الغامق',darkSub:'أسود ورمادي',anim:'الحركة',animSub:'الأنيميشن في الصفحات',wifi:'التحميل بالواي فاي بس',wifiSub:'ينبهك قبل التحميل',font:'حجم الخط',fontSub:'صغير، متوسط، كبير',cols:'عدد الأعمدة',colsSub:'في صفحات التطبيقات والألعاب',lang:'اللغة',langSub:'عربي أو English',round:'أيقونات دائرية',roundSub:'بدل المربعة',solid:'تقليل الزجاج',solidSub:'خلفية ثابتة أوضح',hideDl:'إخفاء عدد التحميلات',hideDlSub:'من تحت التطبيقات',confirmDl:'تأكيد قبل التحميل',confirmDlSub:'يسألك قبل ما يبدأ'},
-en:{settings:'Settings',dark:'Dark Mode',darkSub:'Black and gray',anim:'Animations',animSub:'Page animations',wifi:'Wi-Fi Only Downloads',wifiSub:'Warns you before downloading',font:'Font Size',fontSub:'Small, medium, large',cols:'Columns',colsSub:'In apps and games pages',lang:'Language',langSub:'Arabic or English',round:'Round Icons',roundSub:'Instead of square',solid:'Reduce Glass',solidSub:'Clearer solid background',hideDl:'Hide Download Counts',hideDlSub:'Under the apps',confirmDl:'Confirm Before Download',confirmDlSub:'Asks before it starts'}
-};
-function applyLang(lang){
-document.documentElement.lang=lang;
-document.documentElement.dir=lang=='en'?'ltr':'rtl';
-let d=I18N[lang]||I18N.ar;
-document.querySelectorAll('[data-i18n]').forEach(el=>{let k=el.dataset.i18n;if(d[k])el.textContent=d[k]});
-searchBox.placeholder=lang=='en'?'Search apps or books...':'ابحث عن تطبيق أو كتاب...';
-bookSearch.placeholder=lang=='en'?'🔍 Search books':'🔍 البحث عن الكتب';
-fbText.placeholder=lang=='en'?'Write your feedback...':'اكتب ملاحظتك أو اقتراحك...';
-lEmail.placeholder=lang=='en'?'Email':'البريد الإلكتروني';
-lPass.placeholder=lang=='en'?'Password':'كلمة السر';
-cText.placeholder=lang=='en'?'Write your comment...':'اكتب تعليقك...';
-uNameInput.placeholder=lang=='en'?'Username':'اسم المستخدم';
-loginLang.textContent=lang=='en'?'⌄ English':'⌄ العربية';
+q('swAnim',s.anim!==false);q('swWifi',localStorage.getItem('wifiOnly')=='true');q('swRound',s.round);q('swHideDl',s.hideDl);q('swConfirm',s.confirmDl);
+valFont.textContent=s.font=='sm'?'صغير':s.font=='lg'?'كبير':'متوسط';
+valCols.textContent=s.cols||4;valLang.textContent=(s.lang||'ar')=='en'?'English':'العربية';}
+function shareMod(){if(navigator.share)navigator.share({title:'Mod',url:location.href});else{navigator.clipboard.writeText(location.href);toast('اتنسخ الرابط ✅')}}
+function resetSettings(){if(confirm('ترجع الإعدادات؟')){localStorage.removeItem('settings');localStorage.removeItem('wifiOnly');location.reload()}}
+function cycleLang(){let lang=getSet().lang=='en'?'ar':'en';saveSet('lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang=='en'?'ltr':'rtl';applySettings()}
 applySettings();
-}
-function cycleLang(){let lang=getSet().lang=='en'?'ar':'en';saveSet('lang',lang);applyLang(lang)}
-applyLang(getSet().lang||'ar');
-
-function playGlassShatter(){
-try{
-const Ctx=window.AudioContext||window.webkitAudioContext;
-if(!Ctx)return;
-if(!audioCtx)audioCtx=new Ctx();
-if(audioCtx.state==='suspended')audioCtx.resume();
-const now=audioCtx.currentTime;
-const freqs=[2600,3400,4200,5150,6300,7800,3950,5600];
-freqs.forEach((f,idx)=>{
-const osc=audioCtx.createOscillator();
-const gain=audioCtx.createGain();
-const delay=idx*0.025+Math.random()*0.03;
-osc.type=idx%2===0?'triangle':'sawtooth';
-osc.frequency.setValueAtTime(f*(0.85+Math.random()*0.35),now+delay);
-osc.frequency.exponentialRampToValueAtTime(f*0.35,now+delay+0.12);
-gain.gain.setValueAtTime(0.001,now+delay);
-gain.gain.exponentialRampToValueAtTime(0.09,now+delay+0.01);
-gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.14);
-osc.connect(gain);gain.connect(audioCtx.destination);
-osc.start(now+delay);osc.stop(now+delay+0.15);
-});
-const bufSize=audioCtx.sampleRate*0.28;
-const buf=audioCtx.createBuffer(1,bufSize,audioCtx.sampleRate);
-const data=buf.getChannelData(0);
-for(let i=0;i<bufSize;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/bufSize,2.4);
-const noise=audioCtx.createBufferSource();
-const hp=audioCtx.createBiquadFilter();
-hp.type='highpass';hp.frequency.value=2400;
-const nGain=audioCtx.createGain();
-nGain.gain.setValueAtTime(0.18,now);
-nGain.gain.exponentialRampToValueAtTime(0.001,now+0.28);
-noise.buffer=buf;noise.connect(hp);hp.connect(nGain);nGain.connect(audioCtx.destination);
-noise.start(now);
-}catch(e){}
-}
-
-const GLASS_APPS=[
-{name:'WhatsApp',bg:'rgba(37,211,102,.28)',svg:'<svg viewBox="0 0 24 24" fill="#25D366"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.15-1.35A10 10 0 1 0 12 2zm5.2 14.3c-.22.62-1.28 1.18-1.78 1.25-.48.07-1.08.1-1.74-.11-.4-.13-.92-.3-1.58-.58-2.78-1.2-4.6-4-4.74-4.18-.14-.18-1.13-1.5-1.13-2.86s.71-2.03.96-2.3c.25-.27.55-.34.73-.34h.53c.17 0 .4-.06.62.48.23.56.78 1.9.85 2.04.07.14.11.3.02.48-.09.18-.13.3-.27.46-.13.16-.28.36-.4.48-.13.13-.27.28-.12.54.15.26.68 1.12 1.46 1.82 1 .89 1.85 1.17 2.11 1.3.26.13.41.11.56-.07.15-.18.65-.76.82-1.02.17-.26.35-.22.59-.13.24.09 1.54.73 1.8.86.26.13.44.2.5.31.07.11.07.65-.15 1.27z"/></svg>'},
-{name:'Facebook',bg:'rgba(24,119,242,.30)',svg:'<svg viewBox="0 0 24 24" fill="#1877F2"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>'},
-{name:'Google Play',bg:'rgba(66,133,244,.26)',svg:'<svg viewBox="0 0 24 24"><path fill="#34A853" d="M3.6 2.4 14 12 3.6 21.6c-.4-.3-.6-.9-.6-1.6V4c0-.7.2-1.3.6-1.6z"/><path fill="#FBBC05" d="m17.5 8.8-3.5 3.2 3.5 3.2 3.7-2.1c.8-.5.8-1.7 0-2.2l-3.7-2.1z"/><path fill="#EA4335" d="M17.5 8.8 5.2 1.8C4.6 1.5 4 1.8 3.6 2.4L14 12l3.5-3.2z"/><path fill="#4285F4" d="M14 12 3.6 21.6c.4.6 1 .9 1.6.6l12.3-7L14 12z"/></svg>'},
-{name:'YouTube',bg:'rgba(255,0,0,.28)',svg:'<svg viewBox="0 0 24 24" fill="#FF0000"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28.4 28.4 0 0 0 2 12a28.4 28.4 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 22 12a28.4 28.4 0 0 0-.4-4.8zM10 15.2V8.8l5.5 3.2-5.5 3.2z"/></svg>'},
-{name:'Free Fire',bg:'rgba(255,140,0,.30)',svg:'<svg viewBox="0 0 24 24" fill="#FF8C00"><path d="M12 2c2.5 3.2 6 5.4 6 10.2A6 6 0 0 1 6 12.2C6 8.8 8.8 6.4 12 2zm0 6.5c-1.5 1.8-2.6 3-2.6 4.7a2.6 2.6 0 0 0 5.2 0c0-1.7-1.1-2.9-2.6-4.7z"/></svg>'},
-{name:'PUBG',bg:'rgba(245,180,0,.28)',svg:'<svg viewBox="0 0 24 24" fill="#F5B400"><path d="M4 7h16v3h-2l-1 9H7L6 10H4V7zm5 3v6h2v-6H9zm4 0v6h2v-6h-2z"/></svg>'},
-{name:'TikTok',bg:'rgba(255,255,255,.20)',svg:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M16.5 3c.6 1.7 1.9 3 3.6 3.5v3.2a6.8 6.8 0 0 1-3.6-1.1V15a6 6 0 1 1-6-6c.3 0 .7 0 1 .1v3.2a2.8 2.8 0 1 0 1.8 2.7V3h3.2z"/></svg>'},
-{name:'Snapchat',bg:'rgba(255,252,0,.28)',svg:'<svg viewBox="0 0 24 24" fill="#FFFC00"><path d="M12 3c2.8 0 4.6 1.9 4.6 4.7 0 .8-.2 1.6-.2 1.8.4.2 1.1.3 1.7.4.4.1.6.5.4.9-.2.4-.9.7-1.5.9.2.9.9 1.8 2.2 2.4.4.2.5.7.1 1-.6.5-1.5.8-2.4.9-.2.6-.5 1.1-1.1 1.3-.7.2-1.5-.1-2.3-.1s-1.6.3-2.3.1c-.6-.2-.9-.7-1.1-1.3-.9-.1-1.8-.4-2.4-.9-.4-.3-.3-.8.1-1 1.3-.6 2-1.5 2.2-2.4-.6-.2-1.3-.5-1.5-.9-.2-.4 0-.8.4-.9.6-.1 1.3-.2 1.7-.4 0-.2-.2-1-.2-1.8C7.4 4.9 9.2 3 12 3z"/></svg>'},
-{name:'Messenger',bg:'rgba(0,132,255,.30)',svg:'<svg viewBox="0 0 24 24" fill="#0084FF"><path d="M12 2C6.3 2 2 6.1 2 11.6c0 3.1 1.4 5.9 3.7 7.7V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.7 0 10-4.1 10-9.6S17.7 2 12 2zm1 12.9-2.5-2.7-4.9 2.7 5.4-5.7 2.5 2.7 4.9-2.7-5.4 5.7z"/></svg>'},
-{name:'Instagram',bg:'rgba(225,48,108,.28)',svg:'<svg viewBox="0 0 24 24" fill="#E1306C"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#E1306C" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#E1306C" stroke-width="2.2"/><circle cx="17.5" cy="6.5" r="1.3"/></svg>'}
-];
-
-(function runGlassSplash(){
-const splashEl=document.getElementById('splash');
-const logoEl=document.getElementById('splashLogo');
-GLASS_APPS.forEach((app,i)=>{
-const el=document.createElement('div');
-el.className='glassIcon';
-el.style.background=app.bg;
-el.title=app.name;
-el.innerHTML=app.svg;
-splashEl.appendChild(el);
-const angle=(i/GLASS_APPS.length)*Math.PI*2;
-const dx=Math.cos(angle)*(innerWidth*.36);
-const dy=Math.sin(angle)*(innerHeight*.26)-55;
-const rot=(Math.random()*2-1)*240;
-const anim=el.animate([
-{transform:'translate(0,0) scale(.2) rotate(0deg)',opacity:0},
-{transform:`translate(${dx}px,${dy}px) scale(1.06) rotate(${rot}deg)`,opacity:1,offset:.58},
-{transform:`translate(${dx*.22}px,0px) scale(.85) rotate(${rot*1.2}deg)`,opacity:1,offset:.78},
-{transform:`translate(${dx*.3}px,18px) scale(1.25)`,opacity:0}
-],{duration:1550,delay:i*55,easing:'cubic-bezier(.22,.8,.36,1)',fill:'forwards'});
-anim.onfinish=()=>{
-const cx=dx*.22,cy=0;
-for(let s=0;s<6;s++){
-const shard=document.createElement('div');
-shard.className='glassShard';
-shard.style.width=(14+Math.random()*14)+'px';
-shard.style.height=(14+Math.random()*14)+'px';
-shard.style.background='linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.15))';
-splashEl.appendChild(shard);
-const sx=cx+(Math.random()*2-1)*130;
-const sy=innerHeight*.75+Math.random()*80;
-const sRot=(Math.random()*2-1)*520;
-shard.animate([
-{transform:`translate(${cx}px,${cy}px) rotate(0deg)`,opacity:1},
-{transform:`translate(${sx}px,${sy}px) rotate(${sRot}deg)`,opacity:0}
-],{duration:680+Math.random()*260,easing:'cubic-bezier(.45,.05,.85,.4)',fill:'forwards'}).onfinish=()=>shard.remove();
-}
-el.remove();
-};
-});
-setTimeout(()=>{
-playGlassShatter();
-logoEl.classList.remove('shake');
-void logoEl.offsetWidth;
-logoEl.classList.add('shake');
-},1450);
-setTimeout(()=>splashEl.classList.add('hide'),2750);
-setTimeout(()=>splashEl.remove(),3350);
-splashEl.addEventListener('click',()=>{
-playGlassShatter();
-splashEl.classList.add('hide');
-setTimeout(()=>splashEl.remove(),450);
-});
-})();
-
+setTimeout(()=>{const sp=document.getElementById('splash');if(sp){sp.classList.add('hide');setTimeout(()=>sp.remove(),500)}},1400);
 let lastY=0;
-addEventListener('scroll',()=>{
-let y=scrollY;
-let hide=y>lastY&&y>120;
-if(document.activeElement.id=='searchBox'||document.activeElement.id=='bookSearch')hide=false;
-searchBox.classList.toggle('hideSearch',hide);
-document.querySelector('.bookTop').classList.toggle('hideSearch',hide);
-lastY=y;
-},{passive:true});
-
-function imgToData(file,maxW,cb){
-let img=new Image();
-img.onload=()=>{
-let w=Math.min(maxW,img.width),h=Math.round(img.height*w/img.width);
-let c=document.createElement('canvas');c.width=w;c.height=h;
-c.getContext('2d').drawImage(img,0,0,w,h);
-cb(c.toDataURL('image/jpeg',.8));
-};
-img.src=URL.createObjectURL(file);
-}
-aIconFile.onchange=e=>{
-let f=e.target.files[0];if(!f)return;
-let img=new Image();
-img.onload=()=>{
-let c=document.createElement('canvas');let s=Math.min(256,img.width);
-c.width=c.height=s;let m=Math.min(img.width,img.height);
-c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);
-aIcon.value=c.toDataURL('image/png');
-toast('اتجهزت الصورة ✅ اضغط نشر');
-};
-img.src=URL.createObjectURL(f);
-};
+addEventListener('scroll',()=>{let y=scrollY,hide=y>lastY&&y>120;if(document.activeElement.id=='searchBox'||document.activeElement.id=='bookSearch')hide=false;searchBox.classList.toggle('hideSearch',hide);document.querySelector('.bookTop').classList.toggle('hideSearch',hide);lastY=y},{passive:true});
+function imgToData(file,maxW,cb){let img=new Image();img.onload=()=>{let w=Math.min(maxW,img.width),h=Math.round(img.height*w/img.width);let c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',.8))};img.src=URL.createObjectURL(file)}
+aIconFile.onchange=e=>{if(e.target.files[0])imgToData(e.target.files[0],256,d=>{aIcon.value=d;toast('اتجهزت الصورة ✅')})};
 aBannerFile.onchange=e=>{if(e.target.files[0])imgToData(e.target.files[0],800,d=>{aBanner.value=d;toast('اتجهز البنر ✅')})};
-aShotsFile.onchange=e=>{
-let files=[...e.target.files].slice(0,4),out=[],done=0;
-if(!files.length)return;
-files.forEach((f,i)=>imgToData(f,400,d=>{
-out[i]=d;done++;
-if(done==files.length){aShots.value=out.join('|');toast('اتجهزت '+files.length+' صور ✅')}
-}));
-};
-
-function closeConsent(){
-localStorage.setItem('modTermsSeen','yes');
-localStorage.setItem('modConsent','yes');
-consentBox.classList.remove('show');
-if(!window._loggedIn)loginScreen.classList.add('show');
-}
+aShotsFile.onchange=e=>{let files=[...e.target.files].slice(0,4),out=[],done=0;files.forEach((f,i)=>imgToData(f,400,d=>{out[i]=d;if(++done==files.length)aShots.value=out.join('|')}))};
+function closeConsent(){localStorage.setItem('modTermsSeen','yes');consentBox.classList.remove('show');if(!window._loggedIn)loginScreen.classList.add('show')}
 agreeBtn.onclick=closeConsent;
-refuseBtn.onclick=()=>{toast('عشان تستخدم متجر Mod وافق على الشروط');consentBox.classList.add('show')};
-if(!localStorage.getItem('modTermsSeen')){
-consentBox.classList.add('show');
-loginScreen.classList.remove('show');
-}
+refuseBtn.onclick=()=>toast('وافق على الشروط عشان تستخدم Mod');
+if(!localStorage.getItem('modTermsSeen')){consentBox.classList.add('show');loginScreen.classList.remove('show')}
 </script>
-
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,onSnapshot,addDoc,doc,updateDoc,deleteDoc,increment,setDoc,getDoc,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
 const ADMIN_EMAIL="zwzw85260@gmail.com";
 const app=initializeApp({apiKey:"AIzaSyAlMZLtKk0OxMlIGhOHLbR8niswRUJN5Yc",authDomain:"mkkydo-a1c5c.firebaseapp.com",projectId:"mkkydo-a1c5c",storageBucket:"mkkydo-a1c5c.firebasestorage.app",messagingSenderId:"764656552260",appId:"1:764656552260:web:eae250a7bd58068f56af11"});
 const db=getFirestore(app),auth=getAuth(app);
-
-let apps=[],comments=[],current=null,user=null,myProfile={},pendingPhoto='',editingId=null,loadedEmails=[],pickerFor=null,knownReplies=null;
-let openRepliesSet=new Set(),openFormsSet=new Set(),formDrafts={},replyTargets={};
 const catName={apps:'تطبيق',games:'لعبة',files:'ملف',books:'كتاب'};
 const TYPES={like:'👍',love:'❤️',haha:'😆',wow:'😮',sad:'😢',angry:'😡'};
 const NAMES={like:'أعجبني',love:'أحببته',haha:'هاها',wow:'واو',sad:'أحزنني',angry:'أغضبني'};
+let apps=[],comments=[],current=null,user=null,myProfile={},pendingPhoto='',pendingCover='',editingId=null,loadedEmails=[],pickerFor=null;
+let openRepliesSet=new Set(),openFormsSet=new Set(),replyTargets={};
 const isAdmin=()=>user&&user.email==ADMIN_EMAIL;
 const isDevUser=c=>!!(c&&(c.isDev||c.role=='developer'||/makky/i.test(cleanName(c.username||''))));
-
-document.addEventListener('click',e=>{
-if('Notification' in window&&Notification.permission=='default')Notification.requestPermission();
-const picker=document.getElementById('reactPicker');
-if(!picker.contains(e.target)&&!e.target.classList.contains('reactBtn'))picker.style.display='none';
-},{once:false});
-
 const picker=document.getElementById('reactPicker');
 picker.innerHTML=Object.entries(TYPES).map(([k,v])=>`<span data-t="${k}">${v}</span>`).join('');
-picker.querySelectorAll('span').forEach(s=>s.onclick=async()=>{
-picker.style.display='none';
-if(!user){toast('سجل دخولك أول عشان تتفاعل');loginScreen.classList.add('show');return}
-let c=comments.find(x=>x.id==pickerFor);if(!c)return;
-let cur=(c.reactions||{})[user.uid];
-let val=cur==s.dataset.t?null:s.dataset.t;
-try{await updateDoc(doc(db,'comments',c.id),{['reactions.'+user.uid]:val})}
-catch(e){toast('ما اتسجل التفاعل')}
-});
-
-function getVisitorId(){
-  let id=localStorage.getItem('mod_vid');
-  if(!id){id='v_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);localStorage.setItem('mod_vid',id)}
-  return id;
-}
-function deviceInfo(){
-  let ua=navigator.userAgent;
-  let device=/Android/i.test(ua)?'أندرويد':/iPhone|iPad/i.test(ua)?'آيفون':/Windows/i.test(ua)?'ويندوز':/Mac/i.test(ua)?'ماك':'جهاز تاني';
-  let browser=/Edg/i.test(ua)?'Edge':/OPR|Opera/i.test(ua)?'Opera':/Chrome/i.test(ua)?'Chrome':/Firefox/i.test(ua)?'Firefox':/Safari/i.test(ua)?'Safari':'متصفح تاني';
-  let from='رابط مباشر';
-  try{if(document.referrer)from=new URL(document.referrer).hostname}catch(e){}
-  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-  let screenRes=`${screen.width||0}x${screen.height||0}`;
-  let net=(navigator.connection&&navigator.connection.effectiveType)||'';
-  return{device,browser,from,lang:navigator.language||'',tz,screenRes,net};
-}
-
+picker.querySelectorAll('span').forEach(s=>s.onclick=async()=>{picker.style.display='none';if(!user){loginScreen.classList.add('show');return}let c=comments.find(x=>x.id==pickerFor);if(!c)return;let val=(c.reactions||{})[user.uid]==s.dataset.t?null:s.dataset.t;await updateDoc(doc(db,'comments',c.id),{['reactions.'+user.uid]:val})});
+document.addEventListener('click',e=>{if(!picker.contains(e.target)&&!e.target.classList.contains('reactBtn'))picker.style.display='none'});
+function getVisitorId(){let id=localStorage.getItem('mod_vid');if(!id){id='v_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);localStorage.setItem('mod_vid',id)}return id}
+function deviceInfo(){let ua=navigator.userAgent;let device=/Android/i.test(ua)?'أندرويد':/iPhone|iPad/i.test(ua)?'آيفون':/Windows/i.test(ua)?'ويندوز':/Mac/i.test(ua)?'ماك':'جهاز تاني';let browser=/Edg/i.test(ua)?'Edge':/Chrome/i.test(ua)?'Chrome':/Safari/i.test(ua)?'Safari':'متصفح تاني';let from='رابط مباشر';try{if(document.referrer)from=new URL(document.referrer).hostname}catch(e){}return{device,browser,from,lang:navigator.language||'',screenRes:screen.width+'x'+screen.height}}
 const VISITOR_ID=getVisitorId();
-(async()=>{
-  try{
-    let r=await fetch('https://ipapi.co/json/');
-    let d=await r.json();
-    await addDoc(collection(db,'visits'),{
-      visitorId:VISITOR_ID,
-      email:user?user.email:'',
-      uid:user?user.uid:'',
-      isAdmin:!!(user&&user.email==ADMIN_EMAIL),
-      city:d.city||'',
-      region:d.region||'',
-      country:d.country_name||'',
-      org:d.org||'',
-      time:Date.now(),
-      ...deviceInfo()
-    });
-  }catch(e){}
-})();
-
+(async()=>{try{let d=await(await fetch('https://ipapi.co/json/')).json();await addDoc(collection(db,'visits'),{visitorId:VISITOR_ID,email:user?user.email:'',isAdmin:!!(user&&user.email==ADMIN_EMAIL),city:d.city||'',country:d.country_name||'',org:d.org||'',time:Date.now(),...deviceInfo()})}catch(e){}})();
 let knownVisitIds=null;
-onSnapshot(collection(db,'visits'),snap=>{
-  let all=snap.docs.map(d=>({id:d.id,...d.data()}));
-  if(knownVisitIds==null){knownVisitIds=new Set(all.map(x=>x.id));return}
-  let fresh=all.filter(x=>!knownVisitIds.has(x.id));
-  all.forEach(x=>knownVisitIds.add(x.id));
-  if(!isAdmin())return;
-  fresh.forEach(v=>{
-    let isMe=(v.visitorId&&v.visitorId===VISITOR_ID)||(v.email&&v.email===ADMIN_EMAIL);
-    if(isMe)return;
-    let place=[v.city,v.country].filter(Boolean).join('، ')||'مكان غير معروف';
-    toast(`👁️ زيارة جديدة من ${place} (${v.device||'جهاز'} • ${v.browser||''})`);
-    if(navigator.vibrate)navigator.vibrate([120,60,120]);
-    if('Notification' in window&&Notification.permission==='granted'){
-      let n=new Notification('زيارة جديدة في Mod 👁️',{body:`${place} — ${v.device||''} (${v.browser||''})`,icon:'logo.png'});
-      n.onclick=()=>{window.focus();go('profile')};
-    }
-    let cur=+notifBadge.textContent||0;
-    notifBadge.textContent=cur+1;
-    notifBadge.style.display='grid';
-  });
-},e=>{});
-
-onSnapshot(collection(db,'apps'),snap=>{
-apps=snap.docs.map(d=>({id:d.id,...d.data()}));
-render();updateMyStats();
-},e=>toast('خطأ قاعدة البيانات'));
-
-onSnapshot(collection(db,'comments'),snap=>{
-comments=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.time-a.time);
-renderComments();
-if(user){
-let mine=comments.filter(c=>c.parentId&&c.mentionUid==user.uid&&c.uid!=user.uid&&!c.seen);
-if(knownReplies==null){knownReplies=new Set(mine.map(m=>m.id));return}
-mine.forEach(m=>{
-if(knownReplies.has(m.id))return;
-knownReplies.add(m.id);
-if(navigator.vibrate)navigator.vibrate(200);
-if('Notification' in window&&Notification.permission=='granted'){
-let n=new Notification('متجر Mod 🔔',{body:(cleanName(m.username)||'مستخدم')+' رد عليك: '+(m.text||''),icon:'logo.png'});
-n.onclick=()=>{window.focus();openApp(m.appId)};
-}else toast('🔔 '+(cleanName(m.username)||'مستخدم')+' رد عليك');
-});
-}
-},e=>{});
-
-function iconHtml(a){return a.icon?`<img src="${a.icon}" loading="lazy" alt="${esc(a.name)}">`:(a.cat=='books'?'📚':esc((a.name||'?')[0]))}
+onSnapshot(collection(db,'visits'),snap=>{let all=snap.docs.map(d=>({id:d.id,...d.data()}));if(knownVisitIds==null){knownVisitIds=new Set(all.map(x=>x.id));return}let fresh=all.filter(x=>!knownVisitIds.has(x.id));all.forEach(x=>knownVisitIds.add(x.id));if(!isAdmin())return;fresh.forEach(v=>{if(v.visitorId===VISITOR_ID||v.email===ADMIN_EMAIL)return;toast('👁️ زيارة جديدة من '+([v.city,v.country].filter(Boolean).join('، ')||'غير معروف'));notifBadge.textContent=(+notifBadge.textContent||0)+1;notifBadge.style.display='grid'})},()=>{});
+onSnapshot(collection(db,'apps'),snap=>{apps=snap.docs.map(d=>({id:d.id,...d.data()}));render();updateMyStats()});
+onSnapshot(collection(db,'comments'),snap=>{comments=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.time-a.time);renderComments()});
+function iconHtml(a){return a.icon?`<img src="${a.icon}" loading="lazy">`:(a.cat=='books'?'📚':esc((a.name||'?')[0]))}
 function card(a){return `<div class="app" onclick="openApp('${a.id}')"><div class="icon">${iconHtml(a)}</div><div class="info"><b>${esc(a.name)}</b><small>${a.downloads||0} تحميل</small></div></div>`}
-function bigCard(a){return `<div class="listCard" onclick="openApp('${a.id}')"><div class="icon">${iconHtml(a)}</div><div class="txt"><b>${esc(a.name)}</b><p>${esc(a.desc||catName[a.cat]||'')}</p><small>${a.rating?'⭐ '+a.rating+' • ':''}${a.downloads||0} تحميل${a.size?' • '+a.size:''}</small></div></div>`}
-
-window.render=function(){
-let q=document.getElementById('searchBox').value.trim().toLowerCase();
-let list=apps.filter(a=>(a.name||'').toLowerCase().includes(q));
+function bigCard(a){return `<div class="listCard" onclick="openApp('${a.id}')"><div class="icon">${iconHtml(a)}</div><b>${esc(a.name)}</b><small>${a.rating?'★ '+a.rating+' • ':''}${a.downloads||0}</small></div>`}
+window.render=function(){let q=searchBox.value.trim().toLowerCase(),list=apps.filter(a=>(a.name||'').toLowerCase().includes(q));
 let fill=(id,arr,fn)=>document.getElementById(id).innerHTML=arr.length?arr.map(fn).join(''):'<div class="empty">لسة ما في حاجة هنا</div>';
-fill('homeList',list,bigCard);
-fill('homeBooks',list.filter(a=>a.cat=='books'),bigCard);
-fill('homeApps',list.filter(a=>a.cat=='apps'),bigCard);
-fill('homeGames',list.filter(a=>a.cat=='games'),bigCard);
-fill('homeFiles',list.filter(a=>a.cat=='files'),bigCard);
-fill('appsList',list.filter(a=>a.cat=='apps'),card);
-fill('gamesList',list.filter(a=>a.cat=='games'),card);
-fill('filesList',list.filter(a=>a.cat=='files'),card);
-let bq=document.getElementById('bookSearch').value.trim().toLowerCase();
-let books=apps.filter(a=>(bookTab=='files'?a.cat=='files':a.cat=='books')&&(a.name||'').toLowerCase().includes(bq));
-if(bookTab=='top')books=[...books].sort((a,b)=>(b.downloads||0)-(a.downloads||0));
-else if(bookTab!='all'&&bookTab!='files')books=books.filter(a=>(a.type||'ebook')==bookTab);
-fill('booksList',books,card);
-};
-document.getElementById('searchBox').addEventListener('input',render);
-document.getElementById('bookSearch').addEventListener('input',render);
-
-function avgRating(id){
-let r=comments.filter(c=>c.appId==id&&!c.parentId&&c.stars>0);
-if(!r.length)return null;
-return (r.reduce((s,c)=>s+c.stars,0)/r.length).toFixed(1);
-}
-function formatMentionText(txt){
-return esc(cleanText(txt||'')).replace(/@([\w\u0600-\u06FF.-]+)/g,(_,m)=>`<span class="mention" dir="ltr">@${m}</span>`);
-}
-
-window.renderComments=function(){
-if(!current)return;
-document.querySelectorAll('.replyForm input').forEach(i=>{formDrafts[i.dataset.pid]=i.value});
-let allForApp=comments.filter(c=>c.appId==current.id);
-let roots=allForApp.filter(c=>!c.parentId);
-let avg=avgRating(current.id);
-if(avg)dRating.textContent=avg;
-commentsList.innerHTML=roots.length?roots.map(c=>{
-let isDev=isDevUser(c);
-let cName=cleanName(c.username)||'مستخدم';
-let r=c.reactions||{};
-let counts={};Object.values(r).forEach(v=>{if(v)counts[v]=(counts[v]||0)+1});
-let total=Object.values(counts).reduce((a,b)=>a+b,0);
-let mine=user?r[user.uid]:null;
-let reps=allForApp.filter(x=>x.parentId==c.id).sort((a,b)=>a.time-b.time);
-let repsOpen=openRepliesSet.has(c.id);
-let formOpen=openFormsSet.has(c.id);
-return `<div class="comment ${isDev?'devComment':''}"><div class="commentRow"><div class="cAvatar">${c.photo?`<img src="${c.photo}" loading="lazy">`:'👤'}</div><div class="cBodyCol"><div class="bubble"><div class="cTop"><b>${esc(cName)}${isDev?'<span class="verCheck">✓</span>':''}</b>${c.stars?`<div class="stars">${'★'.repeat(c.stars)}${'☆'.repeat(5-c.stars)}</div>`:''}${(isAdmin()||(user&&c.uid==user.uid))?`<button class="del" onclick="deleteComment('${c.id}')">🗑️</button>`:''}</div>${c.text?`<p>${formatMentionText(c.text)}</p>`:''}</div><div class="cActions"><span class="cTime">${fmt(c.time)}</span><div class="reactBar"><button class="reactBtn ${mine?'mine':''}" onclick="openPicker(event,'${c.id}')">${mine?TYPES[mine]+' '+NAMES[mine]:'أعجبني'}</button>${total?`<span class="reactSum">${Object.entries(counts).map(([k,v])=>TYPES[k]+' '+v).join(' ')}</span>`:''}</div><button class="replyBtn" onclick="toggleReply('${c.id}','${c.uid}','${esc(cName.replace(/\s+/g,'_'))}')">رد</button>${reps.length?`<button class="toggleRepliesBtn" onclick="toggleReplies('${c.id}')">${repsOpen?'إخفاء الردود':'عرض الردود ('+reps.length+')'}</button>`:''}</div></div></div>${reps.length?`<div class="replies ${repsOpen?'open':''}" id="reps_${c.id}">${reps.map(rep=>{let rDev=isDevUser(rep);let rName=cleanName(rep.username)||'مستخدم';let rr=rep.reactions||{};let rCounts={};Object.values(rr).forEach(v=>{if(v)rCounts[v]=(rCounts[v]||0)+1});let rTotal=Object.values(rCounts).reduce((a,b)=>a+b,0);let rMine=user?rr[user.uid]:null;return `<div class="replyItem ${rDev?'devReply':''}"><div class="rAv">${rep.photo?`<img src="${rep.photo}" loading="lazy">`:'👤'}</div><div class="rCol"><div class="rBubble"><div class="rHead"><b>${esc(rName)}${rDev?'<span class="verCheck">✓</span>':''}</b>${(isAdmin()||(user&&rep.uid==user.uid))?`<button class="del" onclick="deleteComment('${rep.id}')">🗑️</button>`:''}</div><div>${formatMentionText(rep.text||'')}</div></div><div class="rActions"><div class="reactBar"><button class="reactBtn ${rMine?'mine':''}" onclick="openPicker(event,'${rep.id}')">${rMine?TYPES[rMine]+' '+NAMES[rMine]:'أعجبني'}</button>${rTotal?`<span class="reactSum">${Object.entries(rCounts).map(([k,v])=>TYPES[k]+' '+v).join(' ')}</span>`:''}</div><button class="replyBtn" onclick="toggleReply('${c.id}','${rep.uid}','${esc(rName.replace(/\s+/g,'_'))}')">رد</button></div></div></div>`}).join('')}</div>`:''}<div class="replyForm ${formOpen?'show':''}" id="rf_${c.id}"><input data-pid="${c.id}" placeholder="اكتب ردك..." value="${esc(formDrafts[c.id]||'')}""><button onclick="sendReply('${c.id}')">إرسال</button></div></div>`;
-}).join(''):'<div class="empty">لسة ما في تعليقات، كن أول واحد</div>';
-};
-
-window.toggleReplies=id=>{if(openRepliesSet.has(id))openRepliesSet.delete(id);else openRepliesSet.add(id);renderComments()};
-window.openPicker=(e,id)=>{e.stopPropagation();pickerFor=id;let rect=e.target.getBoundingClientRect();picker.style.display='flex';picker.style.left=Math.max(8,rect.left-40)+'px';picker.style.top=(rect.top-64)+'px'};
-window.toggleReply=(parentId,targetUid,mention)=>{if(!user){toast('سجل دخولك أول عشان ترد');loginScreen.classList.add('show');return}replyTargets[parentId]={uid:targetUid,name:mention};openFormsSet.add(parentId);openRepliesSet.add(parentId);if(mention)formDrafts[parentId]='@'+mention+' ';renderComments();setTimeout(()=>document.querySelector(`#rf_${parentId} input`)?.focus(),30)};
-window.sendReply=async(parentId)=>{if(!user){toast('سجل دخولك أول');return}let inp=document.querySelector(`#rf_${parentId} input`);let text=(inp?.value||'').trim();if(!text)return;let target=replyTargets[parentId]||{};try{await addDoc(collection(db,'comments'),{appId:current.id,parentId,uid:user.uid,username:cleanName(myProfile.username||user.email.split('@')[0]),photo:myProfile.photo||'',role:myProfile.role||'',isDev:isAdmin()||myProfile.role=='developer',text,time:Date.now(),mentionUid:target.uid||'',mentionName:cleanName(target.name||''),seen:false});formDrafts[parentId]='';delete replyTargets[parentId];openFormsSet.delete(parentId);openRepliesSet.add(parentId);toast('اترسل الرد ✅')}catch(e){toast('ما اترسل الرد')}};
-window.sendComment=async()=>{if(!user){toast('سجل دخولك أول عشان تعلق');loginScreen.classList.add('show');return}if(!cText.value.trim()&&!myRate){toast('اكتب تعليق أو اختار نجوم');return}try{await addDoc(collection(db,'comments'),{appId:current.id,uid:user.uid,username:cleanName(myProfile.username||user.email.split('@')[0]),photo:myProfile.photo||'',role:myProfile.role||'',isDev:isAdmin()||myProfile.role=='developer',text:cleanText(cText.value.trim()),stars:myRate,time:Date.now()});cText.value='';myRate=0;drawStars();toast('اتنشر التعليق ✅')}catch(e){toast('ما اتنشر التعليق')}};
-window.deleteComment=async(id)=>{if(!confirm('تحذف التعليق دا؟'))return;await deleteDoc(doc(db,'comments',id));toast('اتحذف ✅')};
-
-window.openApp=id=>{
-current=apps.find(a=>a.id==id);if(!current)return;
-openRepliesSet.clear();openFormsSet.clear();formDrafts={};replyTargets={};
-dName.textContent=current.name;
-dVersion.textContent=(current.version||'')+' • '+(catName[current.cat]||'');
-dDesc.textContent=current.desc||'ما في وصف لسة';
-dDescBox.classList.remove('open');
-dRating.textContent=avgRating(current.id)||current.rating||'-';
-dDl.textContent=current.downloads||0;
-dSize.textContent=current.size||'-';
-dDate.textContent=current.created?new Date(current.created).toLocaleDateString('ar'):'-';
-dIcon.innerHTML=iconHtml(current);
-dBanner.innerHTML=current.banner?`<img src="${current.banner}" loading="lazy">`:(current.icon?`<img src="${current.icon}" loading="lazy">`:'');
-installBtn.textContent=current.cat=='books'?'اقرأ / حمّل الكتاب 📚':'تثبيت';
-let shots=[];
-if(current.shots){shots=current.shots.split('|').flatMap(s=>s.startsWith('data:')?[s]:s.split(',')).map(s=>s.trim()).filter(Boolean)}
+fill('homeList',list,bigCard);fill('homeBooks',list.filter(a=>a.cat=='books'),bigCard);fill('homeApps',list.filter(a=>a.cat=='apps'),bigCard);fill('homeGames',list.filter(a=>a.cat=='games'),bigCard);fill('homeFiles',list.filter(a=>a.cat=='files'),bigCard);
+fill('appsList',list.filter(a=>a.cat=='apps'),card);fill('gamesList',list.filter(a=>a.cat=='games'),card);fill('filesList',list.filter(a=>a.cat=='files'),card);
+let bq=bookSearch.value.trim().toLowerCase(),books=apps.filter(a=>(bookTab=='files'?a.cat=='files':a.cat=='books')&&(a.name||'').toLowerCase().includes(bq));
+if(bookTab=='top')books=[...books].sort((a,b)=>(b.downloads||0)-(a.downloads||0));else if(bookTab!='all'&&bookTab!='files')books=books.filter(a=>(a.type||'ebook')==bookTab);
+fill('booksList',books,card)};
+searchBox.addEventListener('input',render);bookSearch.addEventListener('input',render);
+function avgRating(id){let r=comments.filter(c=>c.appId==id&&!c.parentId&&c.stars>0);return r.length?(r.reduce((s,c)=>s+c.stars,0)/r.length).toFixed(1):null}
+function formatMentionText(t){return esc(cleanText(t||'')).replace(/@([\w\u0600-\u06FF.-]+)/g,(_,m)=>`<span class="mention" dir="ltr">@${m}</span>`)}
+window.renderComments=function(){if(!current)return;let all=comments.filter(c=>c.appId==current.id),roots=all.filter(c=>!c.parentId),avg=avgRating(current.id);if(avg)dRating.textContent=avg;
+commentsList.innerHTML=roots.length?roots.map(c=>{let isDev=isDevUser(c),cName=cleanName(c.username)||'مستخدم',r=c.reactions||{},counts={};Object.values(r).forEach(v=>{if(v)counts[v]=(counts[v]||0)+1});let mine=user?r[user.uid]:null,reps=all.filter(x=>x.parentId==c.id).sort((a,b)=>a.time-b.time),repsOpen=openRepliesSet.has(c.id),formOpen=openFormsSet.has(c.id);
+return `<div class="comment ${isDev?'devComment':''}"><div class="commentRow"><div class="cAvatar">${c.photo?`<img src="${c.photo}">`:'👤'}</div><div class="cBodyCol"><div class="bubble"><div class="cTop"><b>${esc(cName)}${isDev?'<span class="verCheck">✓</span>':''}</b>${c.stars?`<span class="stars">${'★'.repeat(c.stars)}</span>`:''}${(isAdmin()||(user&&c.uid==user.uid))?`<button class="del" onclick="deleteComment('${c.id}')">🗑️</button>`:''}</div>${c.text?`<p>${formatMentionText(c.text)}</p>`:''}</div><div class="cActions"><span>${fmt(c.time)}</span><span><button class="reactBtn ${mine?'mine':''}" onclick="openPicker(event,'${c.id}')">${mine?TYPES[mine]+' '+NAMES[mine]:'أعجبني'}</button> ${Object.entries(counts).map(([k,v])=>TYPES[k]+' '+v).join(' ')}</span><button class="replyBtn" onclick="toggleReply('${c.id}','${c.uid}','${esc(cName.replace(/\s+/g,'_'))}')">رد</button>${reps.length?`<button class="toggleRepliesBtn" onclick="toggleReplies('${c.id}')">${repsOpen?'إخفاء':'الردود ('+reps.length+')'}</button>`:''}</div></div></div>${reps.length?`<div class="replies ${repsOpen?'open':''}">${reps.map(rep=>`<div class="replyItem"><div class="rAv">${rep.photo?`<img src="${rep.photo}">`:'👤'}</div><div class="rBubble"><b>${esc(cleanName(rep.username)||'مستخدم')}</b><div>${formatMentionText(rep.text||'')}</div></div></div>`).join('')}</div>`:''}<div class="replyForm ${formOpen?'show':''}" id="rf_${c.id}"><input placeholder="اكتب ردك..."><button onclick="sendReply('${c.id}')">إرسال</button></div></div>`}).join(''):'<div class="empty">لسة ما في تعليقات</div>'};
+window.toggleReplies=id=>{openRepliesSet.has(id)?openRepliesSet.delete(id):openRepliesSet.add(id);renderComments()};
+window.openPicker=(e,id)=>{e.stopPropagation();pickerFor=id;let r=e.target.getBoundingClientRect();picker.style.display='flex';picker.style.left=Math.max(8,r.left-30)+'px';picker.style.top=(r.top-56)+'px'};
+window.toggleReply=(pid,uid,m)=>{if(!user){loginScreen.classList.add('show');return}replyTargets[pid]={uid,name:m};openFormsSet.add(pid);openRepliesSet.add(pid);renderComments();setTimeout(()=>{let i=document.querySelector('#rf_'+pid+' input');if(i){i.value='@'+m+' ';i.focus()}},30)};
+window.sendReply=async pid=>{if(!user)return;let i=document.querySelector('#rf_'+pid+' input'),txt=(i?.value||'').trim();if(!txt)return;let t=replyTargets[pid]||{};await addDoc(collection(db,'comments'),{appId:current.id,parentId:pid,uid:user.uid,username:cleanName(myProfile.username||user.email.split('@')[0]),photo:myProfile.photo||'',text:txt,time:Date.now(),mentionUid:t.uid||'',seen:false});openFormsSet.delete(pid);renderComments()};
+window.sendComment=async()=>{if(!user){loginScreen.classList.add('show');return}if(!cText.value.trim()&&!myRate)return;await addDoc(collection(db,'comments'),{appId:current.id,uid:user.uid,username:cleanName(myProfile.username||user.email.split('@')[0]),photo:myProfile.photo||'',role:myProfile.role||'',isDev:isAdmin()||myProfile.role=='developer',text:cleanText(cText.value.trim()),stars:myRate,time:Date.now()});cText.value='';myRate=0;drawStars();toast('اتنشر التعليق ✅')};
+window.deleteComment=async id=>{if(confirm('تحذف التعليق؟'))await deleteDoc(doc(db,'comments',id))};
+window.openApp=id=>{current=apps.find(a=>a.id==id);if(!current)return;
+dName.textContent=current.name;dVersion.textContent=(current.version||'')+' • '+(catName[current.cat]||'');dCatSmall.textContent=catName[current.cat]||'تطبيقات';
+dDesc.textContent=current.desc||'ما في وصف لسة';dDescBox.classList.remove('open');
+dRating.textContent=avgRating(current.id)||current.rating||'-';dDl.textContent=current.downloads||0;dSize.textContent=current.size||'-';
+dDate.textContent=current.created?new Date(current.created).toLocaleDateString('ar'):'-';dIcon.innerHTML=iconHtml(current);
+dlText.textContent=current.cat=='books'?'تنزيل الكتاب':'تنزيل';
+let shots=current.shots?current.shots.split('|').flatMap(s=>s.startsWith('data:')?[s]:s.split(',')).map(s=>s.trim()).filter(Boolean):[];
 if(!shots.length&&current.icon)shots=[current.icon];
-dShots.innerHTML=shots.length?shots.map(s=>`<img src="${s}" loading="lazy">`).join(''):'<div class="empty">ما في صور لسة</div>';
-let sim=apps.filter(a=>a.cat==current.cat&&a.id!=current.id);
-similarList.innerHTML=sim.length?sim.map(bigCard).join(''):'<div class="empty">ما في شبيه لسة</div>';
+dShots.innerHTML=shots.map(s=>`<img src="${s}">`).join('');
+similarList.innerHTML=apps.filter(a=>a.cat==current.cat&&a.id!=current.id).map(bigCard).join('');
 adminBtns.style.display=(isAdmin()||(user&&current.ownerUid==user.uid))?'flex':'none';
-myRate=0;drawStars();cText.value='';renderComments();updateFav();go('detail');
-};
-
-window.downloadApp=async()=>{
-if(!user){toast('سجل دخولك أول عشان تحمل');loginScreen.classList.add('show');return}
-if(!current.link){toast('رابط التحميل لسة ما اتضاف');return}
-let st=getSet();
-if(st.confirmDl&&!confirm('تحمّل '+current.name+'؟'))return;
-if(localStorage.getItem('wifiOnly')=='true'&&!confirm('متأكد؟ إنت مفعل التحميل بالواي فاي بس'))return;
-try{await updateDoc(doc(db,'apps',current.id),{downloads:increment(1)});await addDoc(collection(db,'downloads'),{email:user.email,app:current.name,appId:current.id,time:Date.now()})}catch(e){}
-window.open(current.link,'_blank');
-};
-
+renderComments();updateFav();go('detail')};
+window.downloadApp=async()=>{if(!current)return;if(!user){loginScreen.classList.add('show');toast('سجل دخولك أول عشان تحمل');return}if(!current.link){toast('رابط التحميل لسة ما اتضاف');return}if(getSet().confirmDl&&!confirm('تحمّل '+current.name+'؟'))return;try{await updateDoc(doc(db,'apps',current.id),{downloads:increment(1)});await addDoc(collection(db,'downloads'),{email:user.email,app:current.name,appId:current.id,time:Date.now()})}catch(e){}window.open(current.link,'_blank')};
 function favs(){try{return JSON.parse(localStorage.getItem('favs')||'[]')}catch(e){return[]}}
 function updateFav(){favBtn.textContent=current&&favs().includes(current.id)?'❤️':'🤍'}
-window.toggleFav=async()=>{let f=favs(),i=f.indexOf(current.id);i>-1?f.splice(i,1):f.push(current.id);localStorage.setItem('favs',JSON.stringify(f));updateFav();if(user)await setDoc(doc(db,'users',user.uid),{favs:f},{merge:true})};
-
-async function saveLocation(u){try{let r=await fetch('https://ipapi.co/json/');let d=await r.json();await setDoc(doc(db,'users',u.uid),{email:u.email,city:d.city||'',country:d.country_name||'',lastSeen:Date.now(),logins:increment(1),...deviceInfo()},{merge:true})}catch(e){}}
-window.signup=async()=>{try{let c=await createUserWithEmailAndPassword(auth,email.value,pass.value);await saveLocation(c.user);await setDoc(doc(db,'users',c.user.uid),{created:Date.now()},{merge:true});toast('نجح حسابك ✅')}catch(e){toast(e.message)}};
-window.login=async()=>{try{let c=await signInWithEmailAndPassword(auth,email.value,pass.value);saveLocation(c.user)}catch(e){toast('الإيميل أو كلمة المرور غلط')}};
+window.toggleFav=async()=>{if(!current)return;let f=favs(),i=f.indexOf(current.id);i>-1?f.splice(i,1):f.push(current.id);localStorage.setItem('favs',JSON.stringify(f));updateFav();if(user)await setDoc(doc(db,'users',user.uid),{favs:f},{merge:true})};
+window.signup=async()=>{try{let c=await createUserWithEmailAndPassword(auth,email.value,pass.value);await setDoc(doc(db,'users',c.user.uid),{email:c.user.email,created:Date.now(),...deviceInfo()},{merge:true});toast('نجح حسابك ✅')}catch(e){toast(e.message)}};
+window.login=async()=>{try{await signInWithEmailAndPassword(auth,email.value,pass.value)}catch(e){toast('الإيميل أو كلمة المرور غلط')}};
 window.logout=()=>signOut(auth);
-window.forgotPass=async()=>{let em=lEmail.value||email.value;if(!em){toast('اكتب إيميلك أول');return}try{await sendPasswordResetEmail(auth,em);toast('رسلنا رابط تغيير كلمة السر ✅')}catch(e){toast('ما لقينا حساب بالإيميل دا')}};
-window.enableNotifs=()=>{
-  OneSignalDeferred.push(async function(OneSignal){
-    if(user)await OneSignal.login(user.uid);
-    await OneSignal.Notifications.requestPermission();
-    alert('الإشعارات اتفعّلت 🔔');
-  });
-};
-window.sendDevRequest=async()=>{
-if(!user){toast('سجل دخولك أول');return}
-if(user.email==ADMIN_EMAIL){toast('إنت الأدمن 👑');return}
-if(myProfile.devStatus=='pending'){toast('طلبك قيد المراجعة');return}
-if(myProfile.role=='developer'){toast('إنت أصلاً مطوّر موثّق');return}
-if(!dvName.value||!dvPhone.value||!dvCountry.value||!dvWhy.value){toast('املأ البيانات كلها');return}
-if(!dvAgree.checked){toast('لازم توافق على الشروط');return}
-try{await setDoc(doc(db,'devRequests',user.uid),{uid:user.uid,email:user.email,username:myProfile.username||'',fullName:dvName.value,phone:dvPhone.value,country:dvCountry.value,type:dvType.value,link:dvLink.value,why:dvWhy.value,status:'pending',time:Date.now()});await setDoc(doc(db,'users',user.uid),{devStatus:'pending'},{merge:true});myProfile.devStatus='pending';devStatus.textContent='⏳ طلبك قيد المراجعة';toast('وصل طلبك ✅')}catch(e){toast('ما اترسل')}
-};
-
+window.forgotPass=async()=>{let em=(user&&user.email)||lEmail.value||email.value;if(!em){toast('اكتب إيميلك أول');return}await sendPasswordResetEmail(auth,em);toast('رسلنا رابط تغيير كلمة السر ✅')};
+acCoverFile.onchange=e=>{if(e.target.files[0])imgToData(e.target.files[0],900,d=>{pendingCover=d;toast('اتجهز الغلاف ✅ اضغط حفظ')})};
+window.saveAccount=async()=>{if(!user){loginScreen.classList.add('show');return}
+let un=acUsername.value.trim().replace('@','').replace(/\s+/g,'_').toLowerCase();
+let data={username:cleanName(acName.value.trim()),handle:un,bio:acBio.value.trim(),country:acCountry.value.trim(),whatsapp:acWhatsapp.value.trim(),insta:acInsta.value.trim().replace('@','')};
+if(pendingCover)data.cover=pendingCover;
+await setDoc(doc(db,'users',user.uid),data,{merge:true});Object.assign(myProfile,data);pendingCover='';showProfile();toast('اتحفظ حسابك ✅')};
+window.enableNotifs=async()=>{window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){if(user)await OneSignal.login(user.uid);await OneSignal.Notifications.requestPermission();toast('الإشعارات اتفعّلت 🔔')})};
 function updateMyStats(){statPosts.textContent=apps.length;statDownloads.textContent=apps.reduce((s,a)=>s+(a.downloads||0),0)}
-function showProfile(){
-let name=cleanName(myProfile.username||(user?user.email.split('@')[0]:'ضيف'));
-userName.innerHTML=user?esc(name)+(myProfile.role=='developer'||isAdmin()?'<span class="verifiedM">✓</span>':''):'ضيف';
-devStatus.textContent=myProfile.role=='developer'?'مطوّر موثّق':myProfile.devStatus=='pending'?'⏳ طلبك قيد المراجعة':myProfile.devStatus=='rejected'?'طلبك اترفض، تقدر تقدم تاني':'ارفع تطبيقات وألعاب في Mod';
-userHint.textContent=user?user.email:'سجل دخولك';
-uNameInput.value=name;
-if(myProfile.photo){avatarBox.innerHTML=`<img src="${myProfile.photo}">`;bookAvatar.innerHTML=`<img src="${myProfile.photo}">`}
-else{avatarBox.innerHTML='<svg viewBox="0 0 24 24" width="52" height="52" fill="#1a73e8"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 20.5c1.4-4.6 4.6-6.5 8.5-6.5s7.1 1.9 8.5 6.5z"/></svg>';bookAvatar.textContent='👤'}
-}
+function showProfile(){let name=cleanName(myProfile.username||(user?user.email.split('@')[0]:'ضيف'));
+userName.innerHTML=user?esc(name)+((myProfile.role=='developer'||isAdmin())?'<span class="verCheck" style="margin-inline-start:5px">✓</span>':''):'ضيف';
+userHint.textContent=user?user.email:'حساب Mod';uNameInput.value=name;
+userHandle.textContent=myProfile.handle?'@'+myProfile.handle:'';
+userBio.textContent=myProfile.bio||'';
+userMeta.textContent=[myProfile.country,myProfile.created?'انضم '+new Date(myProfile.created).toLocaleDateString('ar'):''].filter(Boolean).join(' • ');
+coverBox.style.backgroundImage=myProfile.cover?`url(${myProfile.cover})`:'';
+userLinks.innerHTML=(myProfile.whatsapp?`<a class="btn2" style="width:auto;text-decoration:none" target="_blank" href="https://wa.me/${myProfile.whatsapp.replace(/[^0-9]/g,'')}">واتساب</a>`:'')+(myProfile.insta?`<a class="btn2" style="width:auto;text-decoration:none" target="_blank" href="https://instagram.com/${encodeURIComponent(myProfile.insta)}">انستا</a>`:'');
+acName.value=myProfile.username||'';acUsername.value=myProfile.handle||'';acBio.value=myProfile.bio||'';acCountry.value=myProfile.country||'';acWhatsapp.value=myProfile.whatsapp||'';acInsta.value=myProfile.insta||'';
+if(myProfile.photo){avatarBox.innerHTML=`<img src="${myProfile.photo}">`;bookAvatar.innerHTML=`<img src="${myProfile.photo}">`}else{avatarBox.textContent='👤';bookAvatar.textContent='👤'}}
 avatarWrap.onclick=()=>{if(!user){loginScreen.classList.add('show');return}uPhotoFile.click()};
-penBtn.onclick=()=>{if(!user){loginScreen.classList.add('show');return}let n=prompt('اكتب اسمك الجديد',uNameInput.value);if(n&&n.trim()){uNameInput.value=cleanName(n.trim());saveProfile()}};
-window.saveProfile=async()=>{
-if(!user)return;
-let name=cleanName(uNameInput.value.trim());
-if(name&&(name.length<3||name.length>20||/[\s\/]/.test(name))){toast('الاسم من 3 لـ20 حرف ومن غير مسافات');return}
-try{
-if(name&&name.toLowerCase()!==(myProfile.username||'').toLowerCase()){let key=name.toLowerCase();let taken=await getDoc(doc(db,'usernames',key));if(taken.exists()&&taken.data().uid!=user.uid){toast('الاسم دا مستخدم');return}await setDoc(doc(db,'usernames',key),{uid:user.uid});if(myProfile.username)await deleteDoc(doc(db,'usernames',myProfile.username.toLowerCase()))}
-let data={};if(name)data.username=name;if(pendingPhoto)data.photo=pendingPhoto;if(!Object.keys(data).length){toast('ما غيّرت حاجة');return}
-await setDoc(doc(db,'users',user.uid),data,{merge:true});Object.assign(myProfile,data);pendingPhoto='';showProfile();toast('اتحفظت تعديلاتك ✅');
-}catch(e){toast('ما اتحفظ')}
-};
-uPhotoFile.onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=256;c.width=c.height=s;let m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);pendingPhoto=c.toDataURL('image/jpeg',.85);avatarBox.innerHTML=`<img src="${pendingPhoto}">`;saveProfile()};img.src=URL.createObjectURL(f)};
-
-onAuthStateChanged(auth,async u=>{
-window._loggedIn=!!u;
-loginScreen.classList.toggle('show',!u&&localStorage.getItem('modTermsSeen')=='yes');
-user=u;myProfile={};pendingPhoto='';knownReplies=null;
-authBox.style.display=u?'none':'block';logoutBtn.style.display=u?'block':'none';myStats.style.display=u?'flex':'none';adminBadge.style.display=isAdmin()?'inline-block':'none';
-if(u){try{let snap=await getDoc(doc(db,'users',u.uid));if(snap.exists())myProfile=snap.data()}catch(e){}if(isAdmin()){try{let us=await getDocs(collection(db,'users'));statUsers.textContent=us.size}catch(e){}}else statUsers.textContent=favs().length}
+penBtn.onclick=()=>go('settings');
+window.saveProfile=async()=>{if(!user)return;let data={};if(uNameInput.value.trim())data.username=cleanName(uNameInput.value.trim());if(pendingPhoto)data.photo=pendingPhoto;await setDoc(doc(db,'users',user.uid),data,{merge:true});Object.assign(myProfile,data);pendingPhoto='';showProfile();toast('اتحفظت تعديلاتك ✅')};
+uPhotoFile.onchange=e=>{if(e.target.files[0])imgToData(e.target.files[0],256,d=>{pendingPhoto=d;saveProfile()})};
+onAuthStateChanged(auth,async u=>{window._loggedIn=!!u;loginScreen.classList.toggle('show',!u&&localStorage.getItem('modTermsSeen')=='yes');
+user=u;myProfile={};authBox.style.display=u?'none':'block';logoutBtn.style.display=u?'block':'none';myStats.style.display=u?'grid':'none';adminBadge.style.display=isAdmin()?'inline-block':'none';
+if(u){let snap=await getDoc(doc(db,'users',u.uid));if(snap.exists())myProfile=snap.data();if(isAdmin()){let us=await getDocs(collection(db,'users'));statUsers.textContent=us.size}else statUsers.textContent=favs().length}
 adminBox.style.display=(isAdmin()||myProfile.role=='developer')?'block':'none';
-document.querySelectorAll('#adminBox details').forEach((d,i)=>{if(i>0)d.style.display=isAdmin()?'':'none'});
-showProfile();updateMyStats();renderComments();
-});
-
-function fmt(t){return t?new Date(t).toLocaleString('ar'):'ما معروف'}
-
-window.loadUsers=async()=>{try{
-let snap=await getDocs(collection(db,'users'));let dlSnap=await getDocs(collection(db,'downloads'));let dls=dlSnap.docs.map(d=>d.data());loadedEmails=[];
-usersList.innerHTML=snap.docs.map(d=>{let u=d.data();if(u.email)loadedEmails.push(u.email);let mine=dls.filter(x=>x.email==u.email).sort((a,b)=>b.time-a.time);let favNames=(u.favs||[]).map(id=>{let a=apps.find(x=>x.id==id);return a?a.name:''}).filter(Boolean).join('، ');return `<div class="userRow"><div class="userHead">${u.photo?`<img src="${u.photo}">`:'<div class="uPh">👤</div>'}<div><b>${esc(u.username||'من غير اسم')}</b><small>${esc(u.email||'بدون إيميل')}</small></div></div><small>📍 ${u.city||'؟'}، ${u.country||'؟'}</small><small>📱 ${u.device||'؟'} • ${u.browser||''} • جاي من: ${u.from||'؟'}</small><small>🗓️ الحساب من: ${fmt(u.created)}</small><small>🕐 آخر دخول: ${fmt(u.lastSeen)} • مرات الدخول: ${u.logins||1}</small><small>⬇️ حمّل ${mine.length} مرة${mine.length?' • آخر حاجة: '+esc(mine[0].app)+' ('+fmt(mine[0].time)+')':''}</small>${favNames?`<small>❤️ المفضلة: ${esc(favNames)}</small>`:''}${u.email?`<button class="mailBtn" onclick="location.href='mailto:${u.email}?subject='+encodeURIComponent('رسالة من Mod')">📧 مراسلة</button>`:''}</div>`}).join('')||'<div class="empty">ما في حسابات لسة</div>';
-}catch(e){toast('ما قدرت أجيب الحسابات')}}
-window.mailAll=()=>{if(!loadedEmails.length){toast('اضغط عرض الحسابات أول');return}location.href='mailto:?bcc='+loadedEmails.join(',')+'&subject='+encodeURIComponent('رسالة من Mod')};
-
-window.loadVisits=async()=>{
-  try{
-    let snap=await getDocs(collection(db,'visits'));
-    let v=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.time||0)-(a.time||0));
-    let todayStr=new Date().toDateString();
-    let today=v.filter(x=>new Date(x.time).toDateString()==todayStr).length;
-    let others=v.filter(x=>!(x.email===ADMIN_EMAIL||(x.visitorId&&x.visitorId===VISITOR_ID&&isAdmin()))).length;
-    let groups={};
-    v.forEach(x=>{
-      let key=[x.city,x.country].filter(Boolean).join('، ')||'غير معروف';
-      if(!groups[key])groups[key]={count:0,last:0,devices:{},browsers:{},sources:{}};
-      groups[key].count++;
-      if((x.time||0)>groups[key].last)groups[key].last=x.time;
-      if(x.device)groups[key].devices[x.device]=(groups[key].devices[x.device]||0)+1;
-      if(x.browser)groups[key].browsers[x.browser]=(groups[key].browsers[x.browser]||0)+1;
-      let src=x.from||'مباشر';
-      groups[key].sources[src]=(groups[key].sources[src]||0)+1;
-    });
-    let rows=Object.entries(groups).sort((a,b)=>b[1].count-a[1].count);
-    let recentHtml=v.slice(0,15).map(x=>{
-      let tag=x.email===ADMIN_EMAIL?'👑 أدمن':(x.email?`👤 ${esc(x.email)}`:'🕵️ زائر');
-      let place=[x.city,x.region,x.country].filter(Boolean).join('، ')||'غير معروف';
-      return `<div class="userRow"><b>${tag} • 📍 ${esc(place)}</b><small>🕒 ${fmt(x.time)} • ${x.tz||'TZ?'}</small><small>📱 ${x.device||'؟'} • ${x.browser||'؟'} • 📐 ${x.screenRes||'؟'}${x.net?' • ⚡ '+x.net:''}</small><small>🔗 المصدر: ${esc(x.from||'مباشر')}${x.org?' • 🌐 '+esc(x.org):''}</small></div>`;
-    }).join('');
-    visitsList.innerHTML=
-      `<div class="userRow"><b>المجموع: ${v.length} • اليوم: ${today} • زوار غيرك: ${others}</b></div>`+
-      rows.map(([place,g])=>`<div class="userRow"><b>📍 ${esc(place)}: ${g.count} زيارة</b><small>آخر زيارة: ${fmt(g.last)}</small><small>📱 ${Object.entries(g.devices).map(([d,c])=>d+' '+c).join(' • ')||'-'}</small><small>🌐 ${Object.entries(g.browsers).map(([b,c])=>b+' '+c).join(' • ')||'-'}</small><small>🔗 ${Object.entries(g.sources).map(([s,c])=>esc(s)+' '+c).join(' • ')}</small></div>`).join('')+
-      `<div class="userRow"><b>أحدث 15 زيارة بالتفصيل</b></div>`+
-      (recentHtml||'<div class="empty">ما في زيارات</div>');
-  }catch(e){toast('ما قدرت أجيب الزيارات')}
-};
-
-window.loadStats=async()=>{try{
-let users=await getDocs(collection(db,'users'));let visits=await getDocs(collection(db,'visits'));let dls=await getDocs(collection(db,'downloads'));
-let topApp=[...apps].sort((a,b)=>(b.downloads||0)-(a.downloads||0))[0];
-let cities={};visits.docs.forEach(d=>{let c=d.data().city||'؟';cities[c]=(cities[c]||0)+1});
-let topCity=Object.entries(cities).sort((a,b)=>b[1]-a[1])[0];
-statsBox.innerHTML=`<div class="statGrid"><div><b>${users.size}</b><small>حساب</small></div><div><b>${visits.size}</b><small>زيارة</small></div><div><b>${dls.size}</b><small>تحميل مسجل</small></div><div><b>${apps.length}</b><small>منشور</small></div></div><div class="userRow"><small>🏆 الأكثر تحميلاً: ${topApp?esc(topApp.name)+' ('+(topApp.downloads||0)+')':'لسة'}</small><small>📍 أكثر مدينة: ${topCity?topCity[0]+' ('+topCity[1]+' زيارة)':'لسة'}</small></div>`;
-}catch(e){toast('ما قدرت أجيب الإحصائيات')}}
-
-window.addApp=async()=>{
-if(!aName.value||!aLink.value){toast('اكتب الاسم والرابط');return}
-let data={name:aName.value,cat:aCat.value,type:aType.value,link:aLink.value,icon:aIcon.value,banner:aBanner.value,shots:aShots.value,version:aVersion.value,rating:aRating.value,size:aSize.value,desc:aDesc.value};
-try{if(editingId){await updateDoc(doc(db,'apps',editingId),data);editingId=null;toast('اتعدّل ✅')}else{await addDoc(collection(db,'apps'),{...data,downloads:0,created:Date.now(),ownerUid:user.uid,ownerName:myProfile.username||user.email.split('@')[0]});toast('اتنشر ✅')}aName.value=aLink.value=aIcon.value=aBanner.value=aShots.value=aVersion.value=aRating.value=aSize.value=aDesc.value='';}catch(e){toast('ما اتنشر، غالباً الصور كبيرة')}
-};
-window.deleteApp=async()=>{if(!confirm('متأكد تحذف '+current.name+'؟'))return;await deleteDoc(doc(db,'apps',current.id));go('home');toast('اتحذف ✅')};
-window.editApp=()=>{editingId=current.id;aName.value=current.name;aCat.value=current.cat;aType.value=current.type||'ebook';aLink.value=current.link;aIcon.value=current.icon||'';aBanner.value=current.banner||'';aShots.value=current.shots||'';aVersion.value=current.version||'';aRating.value=current.rating||'';aSize.value=current.size||'';aDesc.value=current.desc||'';go('profile');toast('افتح قسم الإضافة وعدّل')};
-
-onSnapshot(collection(db,'updates'),snap=>{
-let notifs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.time-a.time);
-notifList.innerHTML=notifs.length?notifs.map(n=>`<div class="notif glass"><b>${esc(n.title)}</b><p>${esc(n.body||'')}</p><small>${fmt(n.time)}</small></div>`).join(''):'<div class="empty">لسة ما في تحديثات</div>';
-let seen=+localStorage.getItem('seenNotifs')||0;let unread=notifs.filter(n=>n.time>seen).length;notifBadge.textContent=unread;notifBadge.style.display=unread?'grid':'none';
+document.querySelectorAll('#adminBox details:not(:first-child)').forEach(d=>d.style.display=isAdmin()?'':'none');
+showProfile();updateMyStats();renderComments()});
+function fmt(t){return t?new Date(t).toLocaleString('ar'):''}
+window.loadUsers=async()=>{let snap=await getDocs(collection(db,'users')),dls=(await getDocs(collection(db,'downloads'))).docs.map(d=>d.data());loadedEmails=[];
+usersList.innerHTML=snap.docs.map(d=>{let u=d.data();if(u.email)loadedEmails.push(u.email);let mine=dls.filter(x=>x.email==u.email);
+return `<div class="userRow"><div class="userHead">${u.photo?`<img src="${u.photo}">`:'<div class="uPh">👤</div>'}<div><b>${esc(u.username||'من غير اسم')}</b><small>${esc(u.email||'')}</small></div></div><small>📍 ${u.city||u.country||'؟'} • ⬇️ ${mine.length}</small>${u.email?`<button class="mailBtn" onclick="location.href='mailto:${u.email}'">📧 مراسلة</button>`:''}</div>`}).join('')};
+window.mailAll=()=>{if(loadedEmails.length)location.href='mailto:?bcc='+loadedEmails.join(',')};
+window.loadVisits=async()=>{let v=(await getDocs(collection(db,'visits'))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.time||0)-(a.time||0)),groups={};
+v.forEach(x=>{let k=[x.city,x.country].filter(Boolean).join('، ')||'غير معروف';groups[k]=groups[k]||{count:0,last:0};groups[k].count++;groups[k].last=Math.max(groups[k].last,x.time||0)});
+visitsList.innerHTML=`<div class="userRow"><b>المجموع: ${v.length}</b></div>`+Object.entries(groups).sort((a,b)=>b[1].count-a[1].count).map(([p,g])=>`<div class="userRow"><b>📍 ${esc(p)}: ${g.count}</b><small>${fmt(g.last)}</small></div>`).join('')};
+window.loadStats=async()=>{let us=await getDocs(collection(db,'users')),vs=await getDocs(collection(db,'visits')),dls=await getDocs(collection(db,'downloads'));
+statsBox.innerHTML=`<div class="statGrid"><div><b>${us.size}</b><small>حساب</small></div><div><b>${vs.size}</b><small>زيارة</small></div><div><b>${dls.size}</b><small>تحميل</small></div><div><b>${apps.length}</b><small>منشور</small></div></div>`};
+window.addApp=async()=>{if(!aName.value||!aLink.value)return;let data={name:aName.value,cat:aCat.value,type:aType.value,link:aLink.value,icon:aIcon.value,banner:aBanner.value,shots:aShots.value,version:aVersion.value,rating:aRating.value,size:aSize.value,desc:aDesc.value};
+if(editingId){await updateDoc(doc(db,'apps',editingId),data);editingId=null;toast('اتعدّل ✅')}else{await addDoc(collection(db,'apps'),{...data,downloads:0,created:Date.now(),ownerUid:user.uid});toast('اتنشر ✅')}};
+window.deleteApp=async()=>{if(confirm('تحذف؟')){await deleteDoc(doc(db,'apps',current.id));go('home');toast('اتحذف ✅')}};
+window.editApp=()=>{editingId=current.id;aName.value=current.name;aCat.value=current.cat;aType.value=current.type||'ebook';aLink.value=current.link;aIcon.value=current.icon||'';aBanner.value=current.banner||'';aShots.value=current.shots||'';aVersion.value=current.version||'';aRating.value=current.rating||'';aSize.value=current.size||'';aDesc.value=current.desc||'';go('profile')};
+onSnapshot(collection(db,'updates'),snap=>{let n=snap.docs.map(d=>d.data()).sort((a,b)=>b.time-a.time);
+notifList.innerHTML=n.map(x=>`<div class="notif"><b>${esc(x.title)}</b><p>${esc(x.body||'')}</p><small>${fmt(x.time)}</small></div>`).join('')||'<div class="empty">لسة ما في تحديثات</div>';
+let seen=+(localStorage.getItem('seenNotifs')||0),unread=n.filter(x=>x.time>seen).length;notifBadge.textContent=unread;notifBadge.style.display=unread?'grid':'none';
+menuNotifCount.textContent=unread?unread+' جديدة':'';
 });
 window.markNotifsRead=()=>{localStorage.setItem('seenNotifs',Date.now());notifBadge.style.display='none'};
-window.sendUpdate=async()=>{if(!uTitle.value.trim()){toast('اكتب عنوان التحديث');return}await addDoc(collection(db,'updates'),{title:uTitle.value,body:uBody.value,time:Date.now()});uTitle.value=uBody.value='';toast('اتنشر الإشعار 🔔')};
-window.sendFeedback=async()=>{if(!fbText.value.trim()){toast('اكتب ملاحظتك أول');return}await addDoc(collection(db,'feedback'),{text:fbText.value,email:user?user.email:'زائر',created:Date.now()});fbText.value='';toast('وصلت ملاحظتك ✅')};
-window.loadFeedback=async()=>{let snap=await getDocs(collection(db,'feedback'));fbList.innerHTML=snap.docs.map(d=>{let f=d.data();return `<div class="userRow">${esc(f.text)}<small>${esc(f.email||'زائر')} • ${fmt(f.created)}</small></div>`}).join('')||'<div class="empty">ما في ملاحظات لسة</div>'};
-window.loadDevRequests=async()=>{let snap=await getDocs(collection(db,'devRequests'));let list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.time-a.time);devReqList.innerHTML=list.length?list.map(r=>`<div class="userRow"><b>${esc(r.fullName||'')}</b><small>${esc(r.email||'')} • ${esc(r.phone||'')}</small><small>📍 ${esc(r.country||'')} • ${esc(r.type||'')}</small><p>${esc(r.why||'')}</p><small>الحالة: ${r.status=='pending'?'⏳ قيد المراجعة':r.status=='approved'?'✅ مقبول':'❌ مرفوض'} • ${fmt(r.time)}</small>${r.status=='pending'?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;padding:11px" onclick="approveDev('${r.id}','${r.uid}')">قبول ✅</button><button class="btn btn2" style="flex:1;padding:11px" onclick="rejectDev('${r.id}','${r.uid}')">رفض ❌</button></div>`:''}</div>`).join(''):'<div class="empty">ما في طلبات لسة</div>'};
-window.approveDev=async(id,uid)=>{await updateDoc(doc(db,'devRequests',id),{status:'approved'});await setDoc(doc(db,'users',uid),{role:'developer',devStatus:'approved'},{merge:true});toast('بقى مطوّر موثّق ✅');loadDevRequests()};
-window.rejectDev=async(id,uid)=>{if(!confirm('ترفض الطلب دا؟'))return;await updateDoc(doc(db,'devRequests',id),{status:'rejected'});await setDoc(doc(db,'users',uid),{devStatus:'rejected'},{merge:true});loadDevRequests()};
+window.sendUpdate=async()=>{if(uTitle.value.trim())await addDoc(collection(db,'updates'),{title:uTitle.value,body:uBody.value,time:Date.now()});uTitle.value=uBody.value='';toast('اتنشر الإشعار 🔔')};
+window.sendFeedback=async()=>{if(fbText.value.trim())await addDoc(collection(db,'feedback'),{text:fbText.value,email:user?user.email:'زائر',created:Date.now()});fbText.value='';toast('وصلت ملاحظتك ✅')};
+window.loadFeedback=async()=>{let snap=await getDocs(collection(db,'feedback'));fbList.innerHTML=snap.docs.map(d=>`<div class="userRow">${esc(d.data().text)}</div>`).join('')};
+window.loadDevRequests=async()=>{let snap=await getDocs(collection(db,'devRequests'));devReqList.innerHTML=snap.docs.map(d=>{let r=d.data();return `<div class="userRow"><b>${esc(r.fullName||'')}</b><small>${r.status}</small>${r.status=='pending'?`<button class="btn" onclick="approveDev('${d.id}','${r.uid}')">قبول</button>`:''}</div>`}).join('')};
+window.approveDev=async(id,uid)=>{await updateDoc(doc(db,'devRequests',id),{status:'approved'});await setDoc(doc(db,'users',uid),{role:'developer',devStatus:'approved'},{merge:true});loadDevRequests()};
+window.sendDevRequest=async()=>{if(!user)return;await setDoc(doc(db,'devRequests',user.uid),{uid:user.uid,email:user.email,fullName:dvName.value,phone:dvPhone.value,country:dvCountry.value,type:dvType.value,link:dvLink.value,why:dvWhy.value,status:'pending',time:Date.now()});toast('وصل طلبك ✅')};
 </script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
-  await OneSignal.init({
-    appId:"d00beac1-c59b-4c9b-9f00-03944f96e85e",
-    serviceWorkerPath:"OneSignalSDKWorker.js",
-    serviceWorkerParam:{scope:"/Mod/"},
-    notifyButton:{enable:false}
-  });
+await OneSignal.init({appId:"d00beac1-c59b-4c9b-9f00-03944f96e85e",serviceWorkerPath:"OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/Mod/"},notifyButton:{enable:false}});
 });
 </script>
 </body>
