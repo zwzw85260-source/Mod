@@ -1224,7 +1224,7 @@ try{
 await addDoc(collection(db3,'comments'),{
 appId:c.appId,parentId:c.id,uid:me3.uid,
 username:document.getElementById('userName').textContent,
-photo:document.getElementById('userPhoto').src||'',
+photo:(document.getElementById('userPhoto')?.src||me3.photoURL||''),
 text:text,time:Date.now(),
 mentionUid:c.uid,mentionName:c.username,seen:false
 });
