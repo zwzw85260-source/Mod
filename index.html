@@ -1056,10 +1056,10 @@ body.dark #reactPicker{background:#1c1c1e}
 </style>
 <div id="reactPicker"></div>
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,onSnapshot,doc,updateDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const app2=initializeApp({apiKey:"AIzaSyAlMZLtKk0OxMlIGhOHLbR8niswRUJN5Yc",authDomain:"mkkydo-a1c5c.firebaseapp.com",projectId:"mkkydo-a1c5c",storageBucket:"mkkydo-a1c5c.firebasestorage.app",messagingSenderId:"764656552260",appId:"1:764656552260:web:eae250a7bd58068f56af11"},'react');
+const app2=getApp();
 const db2=getFirestore(app2);
 let myUid=null,allComments=[],pickerFor=null;
 const TYPES={like:'👍',love:'❤️',haha:'😆',wow:'😮',sad:'😢',angry:'😡'};
@@ -1117,6 +1117,161 @@ decorate();
 new MutationObserver(()=>setTimeout(decorate,50)).observe(commentsList,{childList:true});
 let origOpen=window.openApp;
 window.openApp=id=>{window._reactAppId=id;origOpen(id);setTimeout(decorate,100)};
+</script>
+<script>
+document.querySelector('#consentCard ul').outerHTML=`
+<div style="font-size:14px;opacity:.9">
+<p> مرحباً بك في متجرنا <br>باستخدامك للتطبيق، انت موافق على الشروط البسيطة دي:</p>
+<p><b>1. معلومات الجهاز</b><br>
+عشان نقدر نعرض ليك التطبيقات المناسبة لتلفونك، التطبيق ممكن يطلع على معلومات بسيطة عن جهازك زي:</p>
+<ul>
+<li>نوع الجهاز والموديل</li>
+<li>إصدار الأندرويد</li>
+<li>المساحة الفاضية في تلفونك</li>
+</ul>
+<p>المعلومات دي بنستخدمها بس عشان نتأكد انو التطبيق أو اللعبة حتشتغل عندك بدون مشاكل، وما بنشاركها مع أي جهة تانية.</p>
+<p><b>2. الخصوصية</b><br>
+نحنا ما بنطلع على صورك، ولا ملفاتك الشخصية، ولا رسائلك، ولا جهات اتصالك. خصوصيتك مهمة عندنا.</p>
+<p><b>3. التحميل والتثبيت</b><br>
+لما تحمل تطبيق من عندنا، تلفونك ممكن يطلب منك تسمح بالتثبيت من مصادر غير معروفة، ودا إجراء عادي في الأندرويد لأي متجر خارجي.</p>
+<p><b>4. التحديثات</b><br>
+ممكن نرسل ليك إشعارات لما يتوفر تحديث جديد لتطبيق حملتو من عندنا، وتقدر تقفل الإشعارات في أي وقت من الإعدادات.</p>
+<p><b>5. المسؤولية</b><br>
+نحنا بنحاول دايماً نوفر ليك أحدث وأأمن النسخ، لكن استخدامك لأي تطبيق بكون على مسؤوليتك الشخصية.</p>
+<p>بضغطك على "موافق" انت موافق على الشروط دي وبتقدر تبدأ تستخدم المتجر.</p>
+</div>`;
+</script>
+<script>
+if(!localStorage.getItem('modTermsSeen')){
+consentBox.classList.add('show');
+loginScreen.classList.remove('show');
+}else{
+consentBox.classList.remove('show');
+}
+function termsDone(){
+localStorage.setItem('modTermsSeen','yes');
+localStorage.setItem('modConsent','yes');
+consentBox.classList.remove('show');
+if(logoutBtn.style.display=='none'||!logoutBtn.style.display)
+loginScreen.classList.add('show');
+}
+agreeBtn.addEventListener('click',termsDone);
+refuseBtn.addEventListener('click',termsDone);
+</script>
+<script>
+let newRefuse=refuseBtn.cloneNode(true);
+refuseBtn.replaceWith(newRefuse);
+newRefuse.onclick=()=>{
+alert('عشان تستخدم متجر Mod وافق على الشروط والأحكام');
+consentBox.classList.add('show');
+loginScreen.classList.remove('show');
+};
+</script>
+<style>
+.replyBtn{background:none;border:none;font-size:14px;font-weight:700;opacity:.65;cursor:pointer;padding:4px 2px;color:inherit}
+.replies{margin-top:10px;margin-inline-start:14px;border-inline-start:3px solid rgba(128,128,128,.25);padding-inline-start:12px;display:flex;flex-direction:column;gap:12px}
+.replyItem{font-size:14px;line-height:1.6}
+.replyItem img{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:-7px;margin-inline-end:6px}
+.replyItem .mention{color:#0b57d0;font-weight:700}
+.replyForm{display:none;gap:8px;margin-top:10px}
+.replyForm.show{display:flex}
+.replyForm input{flex:1;padding:11px 14px;border-radius:99px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-size:14px}
+.replyForm button{border:none;border-radius:99px;padding:0 18px;font-weight:800;cursor:pointer}
+</style>
+<script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,onSnapshot,addDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app3=getApp();
+const db3=getFirestore(app3);
+let me3=null,all3=[];
+onAuthStateChanged(getAuth(app3),u=>me3=u);
+function esc3(s){return (s||'').replace(/</g,'&lt;')}
+function decorateReplies(){
+let els=[...document.querySelectorAll('#commentsList .comment')];
+let shown=all3.filter(c=>c.appId==window._reactAppId);
+let openVals={};
+document.querySelectorAll('.replyForm.show input').forEach(i=>openVals[i.dataset.pid]=i.value);
+els.forEach((el,i)=>{
+let c=shown[i];if(!c)return;
+el.querySelector('.replyWrap')?.remove();
+if(c.parentId){el.style.display='none';return}
+el.style.display='';
+let reps=all3.filter(r=>r.parentId==c.id).sort((a,b)=>a.time-b.time);
+let wrap=document.createElement('div');
+wrap.className='replyWrap';
+wrap.innerHTML=
+(reps.length?`<div class="replies">${reps.map(r=>
+`<div class="replyItem">${r.photo?`<img src="${r.photo}">`:''}<b>${esc3(r.username)}</b><br>`+
+esc3(r.text).replace(/@([\w\u0600-\u06FF]+)/g,'<span class="mention">@$1</span>')+
+`</div>`).join('')}</div>`:'')+
+`<button class="replyBtn">رد${reps.length?' ('+reps.length+')':''}</button>
+<div class="replyForm ${openVals[c.id]!=null?'show':''}">
+<input data-pid="${c.id}" placeholder="اكتب ردك..." value="${esc3(openVals[c.id]||'')}">
+<button>إرسال</button></div>`;
+let form=wrap.querySelector('.replyForm');
+let input=wrap.querySelector('input');
+wrap.querySelector('.replyBtn').onclick=()=>{
+if(!me3){alert('سجل دخولك أول عشان ترد');loginScreen.classList.add('show');return}
+form.classList.toggle('show');
+if(form.classList.contains('show')&&!input.value)
+input.value='@'+(c.username||'').replace(/\s+/g,'_')+' ';
+input.focus();
+};
+wrap.querySelector('.replyForm button').onclick=async()=>{
+let text=input.value.trim();if(!text)return;
+try{
+await addDoc(collection(db3,'comments'),{
+appId:c.appId,parentId:c.id,uid:me3.uid,
+username:document.getElementById('userName').textContent,
+photo:document.getElementById('userPhoto').src||'',
+text:text,time:Date.now(),
+mentionUid:c.uid,mentionName:c.username,seen:false
+});
+input.value='';
+}catch(e){alert('ما اترسل الرد: '+e.message)}
+};
+el.appendChild(wrap);
+});
+}
+onSnapshot(collection(db3,'comments'),snap=>{
+all3=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.time-a.time);
+decorateReplies();
+});
+new MutationObserver(()=>setTimeout(decorateReplies,80)).observe(commentsList,{childList:true});
+</script>
+<script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app5=getApp();
+const db5=getFirestore(app5);
+let me5=null,known=null;
+document.addEventListener('click',()=>{
+if('Notification' in window&&Notification.permission=='default')
+Notification.requestPermission();
+},{once:true});
+onAuthStateChanged(getAuth(app5),u=>{me5=u;known=null});
+onSnapshot(collection(db5,'comments'),snap=>{
+if(!me5)return;
+let mine=snap.docs.map(d=>({id:d.id,...d.data()}))
+.filter(c=>c.mentionUid==me5.uid&&c.uid!=me5.uid&&!c.seen);
+if(known==null){known=new Set(mine.map(m=>m.id));return}
+mine.forEach(m=>{
+if(known.has(m.id))return;
+known.add(m.id);
+if(navigator.vibrate)navigator.vibrate(200);
+if('Notification' in window&&Notification.permission=='granted'){
+let n=new Notification('متجر Mod 🔔',{
+body:m.username+' رد عليك: '+m.text,
+icon:'icon.png'
+});
+n.onclick=()=>{window.focus();openApp(m.appId)};
+}else{
+alert('🔔 '+m.username+' رد عليك:\n'+m.text);
+}
+});
+});
 </script>
 </body>
 </html>
