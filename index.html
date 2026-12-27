@@ -512,8 +512,32 @@ v.forEach(x=>{let k=[x.city,x.country].filter(Boolean).join('، ')||'غير مع
 visitsList.innerHTML=`<div class="userRow"><b>المجموع: ${v.length}</b></div>`+Object.entries(groups).sort((a,b)=>b[1].count-a[1].count).map(([p,g])=>`<div class="userRow"><b>📍 ${esc(p)}: ${g.count}</b><small>${fmt(g.last)}</small></div>`).join('')};
 window.loadStats=async()=>{let us=await getDocs(collection(db,'users')),vs=await getDocs(collection(db,'visits')),dls=await getDocs(collection(db,'downloads'));
 statsBox.innerHTML=`<div class="statGrid"><div><b>${us.size}</b><small>حساب</small></div><div><b>${vs.size}</b><small>زيارة</small></div><div><b>${dls.size}</b><small>تحميل</small></div><div><b>${apps.length}</b><small>منشور</small></div></div>`};
-window.addApp=async()=>{if(!aName.value||!aLink.value)return;let data={name:aName.value,cat:aCat.value,type:aType.value,link:aLink.value,icon:aIcon.value,banner:aBanner.value,shots:aShots.value,version:aVersion.value,rating:aRating.value,size:aSize.value,desc:aDesc.value};
-if(editingId){await updateDoc(doc(db,'apps',editingId),data);editingId=null;toast('اتعدّل ✅')}else{await addDoc(collection(db,'apps'),{...data,downloads:0,created:Date.now(),ownerUid:user.uid});toast('اتنشر ✅')}};
+function clearForm() {
+  [aName,aLink,aIcon,aBanner,aShots,aVersion,aRating,aSize,aDesc]
+    .forEach(el => el.value = '');
+  aCat.selectedIndex = 0;
+  aType.selectedIndex = 0;
+  document.querySelectorAll('input[type=file]').forEach(el => el.value = '');
+}
+
+window.addApp=async()=>{
+  if(!aName.value||!aLink.value)return;
+  let data={name:aName.value,cat:aCat.value,type:aType.value,link:aLink.value,icon:aIcon.value,banner:aBanner.value,shots:aShots.value,version:aVersion.value,rating:aRating.value,size:aSize.value,desc:aDesc.value};
+  try{
+    if(editingId){
+      await updateDoc(doc(db,'apps',editingId),data);
+      editingId=null;
+      toast('اتعدّل ✅');
+    }else{
+      await addDoc(collection(db,'apps'),{...data,downloads:0,created:Date.now(),ownerUid:user.uid});
+      toast('اتنشر ✅');
+    }
+    clearForm();
+  }catch(e){
+    console.error(e);
+    toast('حصل خطأ، حاول تاني');
+  }
+};
 window.deleteApp=async()=>{if(confirm('تحذف؟')){await deleteDoc(doc(db,'apps',current.id));go('home');toast('اتحذف ✅')}};
 window.editApp=()=>{editingId=current.id;aName.value=current.name;aCat.value=current.cat;aType.value=current.type||'ebook';aLink.value=current.link;aIcon.value=current.icon||'';aBanner.value=current.banner||'';aShots.value=current.shots||'';aVersion.value=current.version||'';aRating.value=current.rating||'';aSize.value=current.size||'';aDesc.value=current.desc||'';go('profile')};
 onSnapshot(collection(db,'updates'),snap=>{let n=snap.docs.map(d=>d.data()).sort((a,b)=>b.time-a.time);
@@ -536,5 +560,266 @@ OneSignalDeferred.push(async function(OneSignal){
 await OneSignal.init({appId:"d00beac1-c59b-4c9b-9f00-03944f96e85e",serviceWorkerPath:"OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/Mod/"},notifyButton:{enable:false}});
 });
 </script>
+<style>
+:root{--bg:#000;--card:#1c1c1e;--card-2:#2c2c2e;--text:#fff;--muted:#8e8e93;--sep:rgba(84,84,88,.55);--accent:#0a84ff;--hero:#1c1c1e}
+body.light{--bg:#fff;--card:#f2f2f7;--card-2:#e9e9ee;--text:#000;--muted:#6e6e73;--sep:rgba(60,60,67,.2);--accent:#007aff;--hero:#f2f2f7}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.storeBar,body.light .storeBar{background:var(--bg);border-bottom:.5px solid var(--sep)}
+.page{padding:14px 18px}
+h2{font-size:22px;font-weight:800;letter-spacing:0;margin:26px 0 12px}
+.search{border:none;border-radius:10px;padding:10px 14px;font-size:16px}
+.rowScroll{grid-template-rows:repeat(3,auto);grid-auto-columns:90%;gap:0 14px;scroll-snap-type:x mandatory}
+.rowScroll .listCard{display:grid;grid-template-columns:62px minmax(0,1fr) auto;grid-template-areas:"i n g" "i s g";column-gap:12px;align-items:center;text-align:start;padding:9px 0;border-bottom:.5px solid var(--sep);scroll-snap-align:start}
+.listCard .icon{grid-area:i}
+.listCard b{grid-area:n;align-self:end;font-size:15px;font-weight:600}
+.listCard small{grid-area:s;align-self:start;font-size:12.5px}
+.listCard::after{content:"عرض";grid-area:g;background:var(--card-2);color:var(--accent);font-size:14px;font-weight:700;padding:5px 18px;border-radius:99px}
+html[lang=en] .listCard::after{content:"View"}
+.icon{border-radius:22.5%;background:var(--card)}
+.appHero{background:none;border:none;border-radius:0;padding:4px 0 16px;border-bottom:.5px solid var(--sep)}
+.heroInfo{color:var(--text)}
+.heroInfo .catLine,.heroInfo .freeLine{color:var(--muted);opacity:1}
+.heroDlBtn{background:var(--accent);border:none;min-width:0;height:32px}
+.heroDlBtn svg{display:none}
+.starsTxt,.comment .stars,.starPick .on{color:var(--muted)}
+.starPick .on{color:var(--accent)}
+.metricsBar b{color:var(--muted)}
+.btn{background:var(--accent)}
+.btn2{background:var(--card-2)}
+#coverBox{background-color:var(--card-2)}
+.verCheck,.switch.on{background:var(--accent)}
+.comment.devComment .bubble,.comment.devComment .cAvatar,.replies{border-color:var(--sep)}
+.toggleRepliesBtn{color:var(--accent)}
+.pointsBar div{background:var(--accent)}
+.playItem .ic,.playPill span:first-child,.playCard span[style*="22px"],.barBtn{filter:grayscale(1)}
+.playCard,.playPill,.playMenu,body.light .playCard,body.light .playPill,body.light .playMenu{background:var(--card);border-radius:14px}
+.playChevron{background:var(--card-2)}
+nav,body.light nav{left:0;right:0;bottom:0;border-radius:0;border:none;border-top:.5px solid var(--sep);background:var(--bg);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+
+#points{--bronze:#f2b183}
+#points .ptTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+#points .ptTitle{display:flex;align-items:center;gap:10px;font-size:21px}
+#points .ptTop img{width:28px;height:28px;border-radius:8px}
+#points .back{background:none;border:none;color:var(--text);font-size:24px;cursor:pointer}
+#points .tier{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#points .tier h1{color:var(--bronze);font-size:32px}
+#points .medal{width:96px;height:96px;flex-shrink:0;border-radius:50%;background:#c98a5e;border:12px solid #e3a578;display:grid;place-items:center;font-size:36px;color:#7a4a25}
+#points .bar{height:8px;border-radius:9px;background:var(--card-2);margin:18px 0 8px}
+#points .muted{color:var(--muted);font-size:13.5px;line-height:1.7}
+#points .ptTabs{display:grid;grid-template-columns:repeat(3,1fr);margin:20px -18px 0;border-bottom:1px solid var(--sep)}
+#points .ptTabs button{background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);padding:13px 0;font-size:15px;cursor:pointer}
+#points .ptTabs button.on{color:var(--bronze);border-bottom-color:var(--bronze)}
+#points .box{background:var(--card);border-radius:18px;padding:16px}
+#points .box .btn{margin-top:28px}
+#points .item{display:flex;gap:14px;align-items:center;margin:14px 0}
+#points .tile{width:92px;height:92px;flex-shrink:0;border-radius:22px;background:var(--card-2);display:grid;place-items:center}
+#points .tile img{width:52px;height:52px;border-radius:13px}
+#points [data-tab]{display:none}
+#points [data-tab].on{display:block}
+</style>
+<script>
+(()=>{
+const oldGo=window.go;
+window.go=function(id,el){
+  oldGo(id,el);
+  const tab=el||document.querySelector(`nav div[onclick*="'${id}'"]`);
+  if(tab)document.querySelectorAll('nav div').forEach(n=>n.classList.toggle('active',n===tab));
+};
+const s=document.createElement('section');
+s.className='page';s.id='points';
+const item=(t,d)=>`<div class="item"><div class="tile"><img src="logo.png" alt=""></div><div><b>${t}</b><p class="muted">${d}</p></div></div>`;
+s.innerHTML=`
+<div class="ptTop"><div class="ptTitle"><button class="back" aria-label="رجوع">→</button>Mod Points</div><img src="logo.png" alt="Mod"></div>
+<div class="tier"><div><h1>البرونزي</h1><p class="muted">المستوى الحالي</p></div><div class="medal">★</div></div>
+<div class="bar"></div><p class="muted">١٥٠ نقطة للوصول إلى <b>الفضّي</b></p>
+<div class="ptTabs"><button class="on" data-for="offers">العروض</button><button data-for="use">استخدام</button><button data-for="perks">المزايا</button></div>
+<div data-tab="offers" class="on">
+<h2>مضاعفة النقاط</h2>
+<div class="box"><p class="muted">قريباً</p><b>عروض مضاعفة النقاط على تطبيقات مختارة</b><br><button class="btn" onclick="go('apps')">تصفّح التطبيقات</button></div>
+<h2>مكافآت مع Mod Pass</h2>${item('نقاط إضافية أسبوعية','Mod Pass جاي قريب.')}
+<h2>معدلات ربح خاصة</h2>${item('نقاط على الكتب','معدلات خاصة للكتب قريباً.')}
+</div>
+<div data-tab="use"><h2>استخدام النقاط</h2><p class="muted">لا توجد مكافآت متاحة حالياً.</p></div>
+<div data-tab="perks"><h2>مزايا المستوى البرونزي</h2><p class="muted">تفاصيل المزايا ستُعلن قريباً.</p></div>`;
+document.querySelector('nav').before(s);
+s.querySelector('.back').onclick=()=>go('profile');
+s.querySelectorAll('.ptTabs button').forEach(b=>b.onclick=()=>{
+  s.querySelectorAll('.ptTabs button').forEach(x=>x.classList.toggle('on',x===b));
+  s.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===b.dataset.for));
+});
+const fill=document.getElementById('pointsFill');
+fill.style.width='0';
+const card=fill.closest('.playCard');
+card.style.cursor='pointer';
+card.onclick=()=>go('points');
+})();
+</script>
+<style>
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ico.fill{fill:var(--accent);stroke:var(--accent)}
+</style>
+<script>
+(()=>{
+const c='<circle cx="12" cy="12" r="9"/>',eyes='<path d="M9 9.5h.01M15 9.5h.01"/>';
+const heart='<path d="M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11z"/>';
+const gear='<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>';
+const bell='<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>';
+const user='<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>';
+const grid='<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>';
+const star='<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>';
+const I={
+'☰':'<path d="M4 6h16M4 12h16M4 18h16"/>','🔔':bell,'👤':user,
+'👥':'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 4-5 7-5s6 1 7 5M16 5a3.5 3.5 0 0 1 0 6M18 15c2 1 3 2 4 5"/>',
+'⚙':gear,'✦':star,'✨':star,'◆':'<path d="M12 3l8 9-8 9-8-9z"/>',
+'🥉':'<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 8 5-3 5 3-2-8"/>',
+'▦':grid,'▣':grid,
+'📣':'<path d="M4 10v4h3l9 5V5l-9 5zM19 9v6"/>',
+'📁':'<path d="M3 6h6l2 2h10v11H3z"/>',
+'🎟':'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM15 7v10"/>',
+'🏪':'<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>',
+'🛡':'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+'؟':c+'<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7M12 17h.01"/>',
+'➕':'<path d="M12 5v14M5 12h14"/>',
+'📊':'<path d="M5 20v-8M12 20V4M19 20v-11"/>',
+'📍':'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+'💬':'<path d="M4 5h16v11H9l-5 4z"/>',
+'📚':'<path d="M5 4h5v16H5zM10 4h5v16h-5zM16 5l4-1 1 15-4 1z"/>',
+'👑':'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+'🗑':'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+'🤍':heart,'❤':heart,
+'✅':c+'<path d="M8 12.5l3 3 5-6"/>',
+'👁':'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+'⬇':'<path d="M12 4v15M6 13l6 6 6-6"/>',
+'📧':'<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
+'👍':'<path d="M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2 4l-1 3h7c1 0 2 1 1.5 3l-2 6c-.3 1-1 1-2 1H7"/>',
+'😆':c+'<path d="M7 9l3 1-3 1M17 9l-3 1 3 1M7.5 14h9a4.5 4.5 0 0 1-9 0z"/>',
+'😮':c+eyes+'<circle cx="12" cy="15.5" r="2"/>',
+'😢':c+eyes+'<path d="M8.5 16.5c2-2 5-2 7 0M17 12v2"/>',
+'😡':c+'<path d="M7 8l3 2M17 8l-3 2M9 17c2-2 4-2 6 0"/>'
+};
+const re=new RegExp('('+Object.keys(I).join('|')+')\\uFE0F?','u');
+const skip='script,style,textarea,input,option,.bubble p,.rBubble div,#dDesc,#userBio,.notif,.ico';
+function swap(root){
+  const list=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let n=root.nodeType===3?root:w.nextNode();
+  while(n){list.push(n);n=root.nodeType===3?null:w.nextNode()}
+  list.forEach(t=>{
+    if(!t.parentElement||t.parentElement.closest(skip))return;
+    let m;
+    while(t&&(m=re.exec(t.data))){
+      if(m[1]==='؟'&&t.data.trim()!=='؟')break;
+      const rest=t.splitText(m.index);
+      rest.data=rest.data.slice(m[0].length);
+      const x=document.createElement('span');
+      x.innerHTML=`<svg class="ico${m[1]==='❤'?' fill':''}" viewBox="0 0 24 24">${I[m[1]]}</svg>`;
+      rest.before(x.firstChild);
+      t=rest;
+    }
+  });
+}
+bookSearch.placeholder='البحث عن الكتب';
+swap(document.body);
+new MutationObserver(ms=>ms.forEach(m=>{
+  if(m.type==='characterData')swap(m.target);
+  else m.addedNodes.forEach(swap);
+})).observe(document.body,{childList:true,subtree:true,characterData:true});
+
+/* قسم واحد مفتوح فقط */
+const secs=document.querySelectorAll('#adminBox details');
+secs.forEach(d=>d.addEventListener('toggle',()=>{
+  if(d.open)secs.forEach(o=>{if(o!==d)o.open=false});
+}));
+})();
+</script>
+<style>
+.brandBtn{width:42px;height:42px;padding:2.5px;border:none;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,#f7e08a,#b8860b 35%,#8a2be2 70%,#f7e08a);box-shadow:0 0 14px rgba(212,175,55,.45)}
+.brandBtn span{display:block;position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:#000}
+.brandBtn img{width:100%;height:100%;object-fit:cover}
+.brandBtn span::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:shine 3.5s infinite}
+@keyframes shine{60%,100%{left:130%}}
+.gChips,.gFeat,.gSug{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}
+.gChips::-webkit-scrollbar,.gFeat::-webkit-scrollbar,.gSug::-webkit-scrollbar{display:none}
+.gChips button{flex-shrink:0;padding:10px 18px;border-radius:16px;border:.5px solid var(--sep);background:var(--card);color:var(--text);font-size:14px}
+.gChips button.on{background:var(--accent);color:#fff}
+.gFeat,.gSug{scroll-snap-type:x mandatory;margin-top:14px}
+.gCard{flex:0 0 90%;scroll-snap-align:center;cursor:pointer;min-width:0}
+.gFeat .gCard{background:var(--card);border-radius:20px;overflow:hidden}
+.gBanner{position:relative;aspect-ratio:16/10;border-radius:20px;background:linear-gradient(135deg,#6a0dad,#1877d2);display:grid;place-items:center;overflow:hidden}
+.gSug .gBanner{aspect-ratio:2/1}
+.gBanner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gBanner>img.noBanner{position:static;width:96px;height:96px;border-radius:22px}
+.gTag{position:absolute;top:10px;right:10px;background:#ffd9d6;color:#7a1f1f;font-size:12px;padding:5px 12px;border-radius:99px}
+.gRow{display:flex;align-items:center;gap:10px;padding:12px}
+.gRow .icon{width:52px;height:52px;flex-shrink:0;border-radius:12px}
+.gMeta{flex:1;min-width:0}
+.gMeta b,.gMeta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gMeta small{color:var(--muted);margin-top:3px}
+.gInstall{border:none;border-radius:99px;padding:9px 22px;background:#a8c7fa;color:#062e6f;font-weight:700;font-size:14px}
+</style>
+<script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* الشعار مكان زر القائمة */
+const old=document.querySelector('.storeBar > .barBtn');
+const brand=document.createElement('button');
+brand.className='brandBtn';
+brand.innerHTML='<span><img src="logo.png" alt="Mod"></span>';
+brand.onclick=()=>go('home');
+old.replaceWith(brand);
+document.querySelector('.storeLogo img')?.remove();
+
+/* صفحة الألعاب */
+const page=document.getElementById('games');
+const box=document.createElement('div');
+box.innerHTML=`<div class="gChips">
+<button class="on" data-s="hot">الأكثر رواجاً</button>
+<button data-s="new">الجديدة</button>
+<button data-s="rate">الأعلى تقييماً</button></div>
+<div class="gFeat"></div>
+<h2>مقترحة لك</h2><div class="gSug"></div>`;
+page.prepend(box);
+page.querySelector(':scope > h2').textContent='كل الألعاب';
+
+let games=[],sort='hot';
+const by={hot:a=>a.downloads||0,new:a=>a.created||0,rate:a=>parseFloat(a.rating)||0};
+
+function card(a,tag){
+  const icon=a.icon?`<img src="${esc(a.icon)}">`:esc((a.name||'?')[0]);
+  const banner=a.banner?`<img src="${esc(a.banner)}">`:(a.icon?`<img class="noBanner" src="${esc(a.icon)}">`:'');
+  return `<div class="gCard" data-id="${a.id}">
+<div class="gBanner">${banner}${tag?`<span class="gTag">${tag}</span>`:''}</div>
+<div class="gRow"><div class="icon">${icon}</div>
+<div class="gMeta"><b>${esc(a.name)}</b><small>${a.rating?'★ '+esc(String(a.rating))+' • ':''}${a.downloads||0} تحميل</small></div>
+<button class="gInstall">تثبيت</button></div></div>`;
+}
+
+function draw(){
+  const list=[...games].sort((a,b)=>by[sort](b)-by[sort](a));
+  const tag={hot:'الرائجة',new:'جديدة',rate:'مميزة'}[sort];
+  box.querySelector('.gFeat').innerHTML=list.slice(0,6).map(a=>card(a,tag)).join('')||'<div class="empty">لسة ما في ألعاب</div>';
+  const rest=list.length>6?list.slice(6,14):[...list].reverse();
+  box.querySelector('.gSug').innerHTML=rest.map(a=>card(a)).join('');
+}
+
+box.onclick=e=>{
+  const chip=e.target.closest('[data-s]');
+  if(chip){
+    sort=chip.dataset.s;
+    box.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b===chip));
+    draw();return;
+  }
+  const c=e.target.closest('.gCard');
+  if(!c)return;
+  openApp(c.dataset.id);
+  if(e.target.closest('.gInstall'))downloadApp();
+};
+
+onSnapshot(collection(getFirestore(getApp()),'apps'),snap=>{
+  games=snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.cat=='games');
+  draw();
+});
+</script>
+
 </body>
 </html>
