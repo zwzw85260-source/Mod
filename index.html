@@ -820,6 +820,147 @@ onSnapshot(collection(getFirestore(getApp()),'apps'),snap=>{
   draw();
 });
 </script>
+<script>
+/* زيارات الأدمن ما بتتسجل */
+if(localStorage.getItem('mod_admin')){const f=window.fetch;window.fetch=(u,...a)=>String(u).includes('ipapi.co')?new Promise(()=>{}):f(u,...a)}
+</script>
+<style>
+#askBox{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1100;display:flex;align-items:center;justify-content:center;padding:24px}
+#askBox>div{width:100%;max-width:340px;background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.acts{display:flex;gap:8px;margin-top:10px}.acts button{flex:1;border:none;border-radius:99px;padding:10px;font-weight:700;background:var(--card-2);color:var(--accent);cursor:pointer}
+.acts .red{color:#ff453a}
+</style>
+<script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,onSnapshot,addDoc,doc,updateDoc,deleteDoc,setDoc,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const db=getFirestore(getApp()),auth=getAuth(getApp()),ADMIN="zwzw85260@gmail.com",$=id=>document.getElementById(id);
+const admin=()=>auth.currentUser?.email===ADMIN;
+const fail=e=>toast(e.code==='permission-denied'?'Firebase رفض العملية: راجع القواعد':'حصل خطأ، حاول تاني');
+
+/* حركة الأزرار */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,nav div,.row,.playItem,.playPill,.app,.listCard,.gCard,.tabs div,summary,.playChevron,.starPick span');
+  if(el&&!document.body.classList.contains('no-anim'))el.animate([{scale:1},{scale:.9},{scale:1.03},{scale:1}],{duration:300,easing:'ease-out'});
+},true);
+
+/* نافذة التأكيد والرد: ترجع null لو ألغيت */
+function ask(title,ok,input){return new Promise(res=>{
+  const b=document.createElement('div');b.id='askBox';
+  b.innerHTML=`<div><b>${esc(title)}</b>${input?'<textarea class="inp" rows="3" placeholder="اكتب هنا..."></textarea>':''}<div class="acts"><button>إلغاء</button><button class="red">${ok}</button></div></div>`;
+  const [no,yes]=b.querySelectorAll('button');
+  no.onclick=()=>{b.remove();res(null)};
+  yes.onclick=()=>{const v=b.querySelector('textarea')?.value.trim()||'';b.remove();res(v)};
+  document.body.append(b);
+})}
+window.logout=async()=>{if(await ask('متأكد عايز تسجل خروج؟','أيوه، خروج')!==null)signOut(auth)};
+
+const send=(toEmail,title,body)=>addDoc(collection(db,'inbox'),{toEmail,title,body,time:Date.now()});
+function alertMe(title,body){toast(title);if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?.showNotification(title,{body,icon:'logo.png'}))}
+
+/* الطلبات والرسائل داخل الإشعارات */
+const box=document.createElement('div');$('notifList').before(box);
+let reqs=[],fbs=[],mine=[],ups=[],verified=new Set(),stops=[];
+const seen=()=>+(localStorage.getItem('seenNotifs')||0);
+function badge(){
+  const n=ups.filter(x=>x.time>seen()).length+(admin()?reqs.filter(r=>r.status==='pending').length+fbs.filter(f=>!f.status).length:mine.filter(x=>x.time>seen()).length);
+  $('notifBadge').textContent=n;$('notifBadge').style.display=n?'grid':'none';$('menuNotifCount').textContent=n?n+' جديدة':'';
+}
+const btn=(act,id,label,red)=>`<button data-act="${act}" data-id="${id}" class="${red?'red':''}">${label}</button>`;
+const state={approved:'مقبول',rejected:'مرفوض',replied:'تم الرد'};
+function draw(){
+  const byTime=(a,b)=>(b.time||b.created||0)-(a.time||a.created||0);
+  box.innerHTML=admin()?
+    [...reqs].sort(byTime).map(r=>`<div class="notif"><b>طلب مطور: ${esc(r.fullName||r.email||'')}</b><p>${[r.email,r.phone,r.country,r.type,r.link,r.why].filter(Boolean).map(esc).join('<br>')}</p><small>${state[r.status]||'في الانتظار'}</small><div class="acts">${r.status==='pending'?btn('ok',r.id,'قبول')+btn('no',r.id,'رفض',1):''}${btn('delReq',r.id,'حذف',1)}</div></div>`).join('')+
+    [...fbs].sort(byTime).map(f=>`<div class="notif"><b>رسالة من ${esc(f.email||'زائر')}</b><p>${esc(f.text||'')}</p><small>${state[f.status]||''}</small><div class="acts">${(f.email||'').includes('@')?btn('reply',f.id,'رد')+btn('noFb',f.id,'رفض',1):''}${btn('delFb',f.id,'حذف',1)}</div></div>`).join('')
+  :[...mine].sort(byTime).map(m=>`<div class="notif"><b>${esc(m.title)}</b><p>${esc(m.body)}</p><small>${new Date(m.time).toLocaleString('ar')}</small></div>`).join('');
+  badge();
+}
+async function decide(id,ok){
+  const r=reqs.find(x=>x.id===id)||{uid:id};
+  if(!ok&&await ask('ترفض الطلب؟','رفض')===null)return;
+  try{
+    await updateDoc(doc(db,'devRequests',id),{status:ok?'approved':'rejected'});
+    await setDoc(doc(db,'users',r.uid),ok?{role:'developer',devStatus:'approved'}:{devStatus:'rejected'},{merge:true});
+    if(r.email)await send(r.email,ok?'تم قبولك كمطوّر':'طلب المطوّر',ok?'مبروك! اقفل المتجر وافتحه تاني عشان تظهر ليك أدوات النشر.':'للأسف طلبك ما اتقبل المرة دي.');
+    toast('تم ✅');
+  }catch(e){fail(e)}
+}
+window.approveDev=id=>decide(id,true);
+box.onclick=async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const {act,id}=b.dataset,f=fbs.find(x=>x.id===id);
+  if(act==='ok'||act==='no')return decide(id,act==='ok');
+  try{
+    if(act==='reply'||act==='noFb'){
+      const t=await ask(act==='reply'?'ردك على الرسالة':'سبب الرفض (اختياري)','إرسال',true);
+      if(t===null||(act==='reply'&&!t))return;
+      await send(f.email,act==='reply'?'رد من إدارة Mod':'تم رفض طلبك',t||'ما قدرنا نوافق على طلبك.');
+      await updateDoc(doc(db,'feedback',id),{status:act==='reply'?'replied':'rejected'});toast('اترسل ✅');
+    }else if(await ask('تحذف؟','حذف')!==null)await deleteDoc(doc(db,act==='delReq'?'devRequests':'feedback',id));
+  }catch(err){fail(err)}
+};
+function watch(q,set,msg){let first=true;stops.push(onSnapshot(q,s=>{
+  set(s.docs.map(d=>({id:d.id,...d.data()})));
+  if(!first&&s.docChanges().some(c=>c.type==='added'))alertMe(msg,'');
+  first=false;draw();
+},fail))}
+onAuthStateChanged(auth,async u=>{
+  stops.forEach(f=>f());stops=[];reqs=[];fbs=[];mine=[];draw();
+  if(!u)return;
+  if(admin()){
+    localStorage.setItem('mod_admin','1');
+    watch(collection(db,'devRequests'),v=>reqs=v,'وصلك طلب مطوّر جديد');
+    watch(collection(db,'feedback'),v=>fbs=v,'وصلتك رسالة جديدة');
+    try{const s=await getDocs(query(collection(db,'visits'),where('visitorId','==',localStorage.getItem('mod_vid'))));await Promise.all(s.docs.map(d=>deleteDoc(d.ref)))}catch(e){}
+  }else watch(query(collection(db,'inbox'),where('toEmail','==',u.email)),v=>mine=v,'وصلك إشعار جديد');
+});
+onSnapshot(collection(db,'updates'),s=>{ups=s.docs.map(d=>d.data());badge()});
+window.markNotifsRead=()=>{localStorage.setItem('seenNotifs',Date.now());badge()};
+window.sendDevRequest=async()=>{
+  const u=auth.currentUser;if(!u)return toast('سجل دخولك أول');
+  if(!dvName.value.trim()||!dvPhone.value.trim()||!dvAgree.checked)return toast('اكتب الاسم والرقم ووافق على الشروط');
+  try{await setDoc(doc(db,'devRequests',u.uid),{uid:u.uid,email:u.email,fullName:dvName.value,phone:dvPhone.value,country:dvCountry.value,type:dvType.value,link:dvLink.value,why:dvWhy.value,status:'pending',time:Date.now()});toast('وصل طلبك ✅')}catch(e){fail(e)}
+};
+
+/* توثيق الحسابات */
+const mark=el=>{if(el&&!el.querySelector('.verCheck'))el.insertAdjacentHTML('beforeend','<span class="verCheck">✓</span>')};
+const myMark=()=>{if(verified.has(auth.currentUser?.uid))mark($('userName'))};
+new MutationObserver(myMark).observe($('userName'),{childList:true});
+const oldComments=window.renderComments;
+window.renderComments=()=>{oldComments();document.querySelectorAll('#commentsList .comment').forEach(c=>{
+  const id=c.querySelector('.replyBtn')?.getAttribute('onclick').split("'")[3];
+  if(verified.has(id))mark(c.querySelector('.cTop b'));
+})};
+onSnapshot(collection(db,'verified'),s=>{verified=new Set(s.docs.map(d=>d.id));myMark();renderComments()});
+const oldUsers=window.loadUsers;
+window.loadUsers=async()=>{
+  await oldUsers();
+  const all=(await getDocs(collection(db,'users'))).docs;
+  $('usersList').querySelectorAll('.userRow').forEach(row=>{
+    const email=row.querySelector('.userHead small').textContent,d=all.find(x=>x.data().email===email);if(!email||!d)return;
+    const b=document.createElement('button');b.className='mailBtn';b.style.marginInlineStart='6px';
+    const label=()=>b.textContent=verified.has(d.id)?'إلغاء التوثيق':'توثيق الحساب';label();
+    b.onclick=async()=>{
+      const on=!verified.has(d.id);
+      if(await ask(on?'توثّق الحساب دا؟':'تلغي التوثيق؟','تأكيد')===null)return;
+      try{
+        if(on){await setDoc(doc(db,'verified',d.id),{time:Date.now()});await send(email,'تم توثيق حسابك ✅','مبروك! بقيت من المستخدمين المميزين في Mod.')}
+        else await deleteDoc(doc(db,'verified',d.id));
+        on?verified.add(d.id):verified.delete(d.id);label();toast('تم ✅');
+      }catch(e){fail(e)}
+    };
+    row.append(b);
+  });
+};
+
+/* زيارات الأدمن ما بتظهر */
+const visits=async()=>(await getDocs(collection(db,'visits'))).docs.map(d=>d.data()).filter(v=>!v.isAdmin&&v.email!==ADMIN&&v.visitorId!==localStorage.getItem('mod_vid'));
+window.loadVisits=async()=>{const v=await visits(),g={};v.forEach(x=>{const k=[x.city,x.country].filter(Boolean).join('، ')||'غير معروف';g[k]=(g[k]||0)+1});
+  $('visitsList').innerHTML=`<div class="userRow"><b>المجموع: ${v.length}</b></div>`+Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<div class="userRow">${esc(p)}: ${n}</div>`).join('')};
+const oldStats=window.loadStats;
+window.loadStats=async()=>{await oldStats();const b=$('statsBox').querySelectorAll('b')[1];if(b)b.textContent=(await visits()).length};
+</script>
 
 </body>
 </html>
