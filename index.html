@@ -557,7 +557,7 @@ window.sendDevRequest=async()=>{if(!user)return;await setDoc(doc(db,'devRequests
 <script>
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
-await OneSignal.init({appId:"d00beac1-c59b-4c9b-9f00-03944f96e85e",serviceWorkerPath:"OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/Mod/"},notifyButton:{enable:false}});
+await OneSignal.init({appId:"d00beac1-c59b-4c9b-9f00-03944f96e85e",serviceWorkerPath:"Mod/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/Mod/"},notifyButton:{enable:false}});
 });
 </script>
 <style>
@@ -975,6 +975,21 @@ const paint=()=>{
 };
 new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['class']});
 paint();
+})();
+</script>
+<script>
+(()=>{
+let ctx,last=0;const start=Date.now();
+addEventListener('pointerdown',()=>{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()});
+const badge=document.getElementById('notifBadge');
+new MutationObserver(()=>{
+  const n=+badge.textContent||0;
+  if(n>last&&Date.now()-start>5000){
+    navigator.vibrate?.(200);
+    if(ctx)[880,1320].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.15;o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.25)});
+  }
+  last=n;
+}).observe(badge,{childList:true,characterData:true,subtree:true});
 })();
 </script>
 </body>
