@@ -992,5 +992,241 @@ new MutationObserver(()=>{
 }).observe(badge,{childList:true,characterData:true,subtree:true});
 })();
 </script>
+<!-- ===== شروط + تسجيل خطوة بخطوة: الصق الملف كله قبل </body> مباشرة ===== -->
+<style>
+#consentBox{display:none!important}
+#su{position:fixed;inset:0;z-index:600;background:var(--bg);color:var(--text);display:none;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
+#su.show{display:flex}
+#su .step{display:none;flex:1;min-height:0;flex-direction:column;gap:12px;width:100%;max-width:500px;margin:0 auto}
+#su .step.on{display:flex}
+#su .terms{flex:1;overflow:auto;background:var(--card);border-radius:14px;padding:16px;line-height:1.8;font-size:14.5px}
+#su .terms h3{margin:12px 0 4px;font-size:16px}
+#su .terms ul{padding-inline-start:20px}
+#su .next{margin-top:auto}
+#su .link{background:none;border:none;color:var(--accent);padding:10px;cursor:pointer}
+#su .perm{display:flex;gap:12px;background:var(--card);border-radius:14px;padding:14px;line-height:1.7}
+#su .err{color:#ff453a;min-height:1.6em;font-size:14px}
+</style>
+
+<div id="su">
+<section class="step">
+  <h2>الشروط والأحكام</h2>
+  <div class="terms">
+    <p>مرحبًا بكم في متجرنا. باستخدامكم للتطبيق، فإنكم توافقون على الشروط والأحكام التالية:</p>
+    <h3>1. معلومات الجهاز</h3>
+    <p>من أجل تقديم تجربة استخدام أفضل وعرض التطبيقات المتوافقة مع جهازكم، قد يقوم التطبيق بالاطلاع على بعض المعلومات التقنية الخاصة بالجهاز، مثل:</p>
+    <ul><li>طراز الجهاز ونوعه</li><li>إصدار نظام التشغيل</li><li>المساحة التخزينية المتاحة</li></ul>
+    <p>تُستخدم هذه المعلومات للتأكد من توافق التطبيقات مع جهازكم وضمان عملها بشكل صحيح.</p>
+    <h3>2. الخصوصية وحماية البيانات</h3>
+    <p>نحن نحترم خصوصيتكم. لا يقوم التطبيق بالاطلاع على الصور أو الملفات الشخصية أو الرسائل أو جهات الاتصال الخاصة بكم.</p>
+    <h3>3. تحميل التطبيقات وتثبيتها</h3>
+    <p>عند تحميل أي تطبيق من المتجر، قد يطلب جهازكم إذنًا لتثبيت التطبيقات من مصادر غير معروفة، وهو إجراء معتاد في نظام الأندرويد لجميع المتاجر الخارجية.</p>
+    <h3>4. التحديثات والإشعارات</h3>
+    <p>قد نرسل لكم إشعارات عند توفر تحديث جديد لأي تطبيق تم تحميله من خلال المتجر، ويمكنكم إيقاف هذه الإشعارات في أي وقت من إعدادات المتصفح أو الجهاز.</p>
+    <h3>5. المسؤولية</h3>
+    <p>نحرص دائمًا على توفير أحدث الإصدارات وأكثرها أمانًا، ويكون استخدام أي تطبيق يتم تحميله من المتجر على مسؤولية المستخدم الشخصية.</p>
+    <h3>6. البيانات التي نحفظها</h3>
+    <p>نحفظ بريدكم ورقم هاتفكم واسمكم وسجل تنزيلاتكم، ونسجل الزيارات مع المدينة والبلد التقريبيين ومزود الإنترنت ونوع الجهاز والمتصفح. نستعين بخدمات خارجية لتشغيل المتجر: Firebase للحسابات والبيانات، وOneSignal للإشعارات، وipapi.co لتحديد الموقع التقريبي.</p>
+  </div>
+  <button type="button" class="btn next" id="suAgree">موافق</button>
+</section>
+
+<section class="step">
+  <h2>ما بريدك الإلكتروني؟</h2>
+  <input class="inp" id="suEmail" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com">
+  <p class="err"></p>
+  <button type="button" class="btn next">التالي</button>
+  <button type="button" class="link" id="suLogin">عندي حساب، تسجيل الدخول</button>
+</section>
+
+<section class="step">
+  <h2>ما رقم تلفونك؟</h2>
+  <input class="inp" id="suPhone" type="tel" dir="ltr" autocomplete="tel" placeholder="+249...">
+  <p class="err"></p>
+  <button type="button" class="btn next">التالي</button><button type="button" class="link back">رجوع</button>
+</section>
+
+<section class="step">
+  <h2>ما اسمك بالكامل؟</h2>
+  <input class="inp" id="suName" autocomplete="name">
+  <p class="err"></p>
+  <button type="button" class="btn next">التالي</button><button type="button" class="link back">رجوع</button>
+</section>
+
+<section class="step">
+  <h2>اختر كلمة مرور</h2>
+  <input class="inp" id="suPass" type="password" dir="ltr" autocomplete="new-password" placeholder="8 خانات على الأقل">
+  <p class="err"></p>
+  <button type="button" class="btn next">التالي</button><button type="button" class="link back">رجوع</button>
+</section>
+
+<section class="step">
+  <h2>صلاحيات المتجر</h2>
+  <label class="perm"><input type="checkbox" id="suDevice"><span><b>معلومات الجهاز (مطلوبة)</b><br>نوع الجهاز ونظام التشغيل، لعرض التطبيقات المتوافقة.</span></label>
+  <label class="perm"><input type="checkbox" id="suNotify"><span><b>إشعارات مباشرة (اختيارية)</b><br>تنبيهك بالتحديثات والردود.</span></label>
+  <p class="err"></p>
+  <button type="button" class="btn next" id="suCreate">أوافق وأنشئ الحساب</button><button type="button" class="link back">رجوع</button>
+</section>
+</div>
+
+<script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const auth=getAuth(getApp()),db=getFirestore(getApp()),$=id=>document.getElementById(id);
+const su=$('su'),steps=[...su.querySelectorAll('.step')];
+let now=0;
+
+function show(i){now=i;su.classList.add('show');steps.forEach((s,n)=>s.classList.toggle('on',n===i))}
+const close=()=>su.classList.remove('show');
+const rules=[
+  null,
+  ()=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('suEmail').value.trim())||'اكتب بريد صحيح',
+  ()=>/^\+?\d{9,15}$/.test($('suPhone').value.replace(/[\s-]/g,''))||'اكتب رقم صحيح بالأرقام الإنجليزية',
+  ()=>$('suName').value.trim().split(/\s+/).length>=2||'اكتب اسمك واسم الوالد على الأقل',
+  ()=>$('suPass').value.length>=8||'كلمة المرور أقل من 8 خانات',
+  ()=>$('suDevice').checked||'لازم توافق على معلومات الجهاز'
+];
+function valid(){
+  const r=rules[now](),e=steps[now].querySelector('.err');
+  e.textContent=r===true?'':r;return r===true;
+}
+
+$('suAgree').onclick=async()=>{
+  localStorage.setItem('modTermsV2','yes');
+  localStorage.setItem('modTermsSeen','yes');
+  await auth.authStateReady();
+  auth.currentUser?close():show(1);
+};
+$('suLogin').onclick=()=>{close();$('loginScreen').classList.add('show')};
+su.querySelectorAll('.back').forEach(b=>b.onclick=()=>show(now-1));
+su.querySelectorAll('.next').forEach(b=>{
+  if(b.id!=='suAgree'&&b.id!=='suCreate')b.onclick=()=>{if(valid())show(now+1)};
+});
+
+$('suCreate').onclick=async()=>{
+  if(!valid())return;
+  const btn=$('suCreate');btn.disabled=true;
+  try{
+    // طلب الإذن لازم يكون مباشرة بعد ضغطة المستخدم
+    if($('suNotify').checked&&window.Notification)await Notification.requestPermission();
+    const {user}=await createUserWithEmailAndPassword(auth,$('suEmail').value.trim(),$('suPass').value);
+    const full=$('suName').value.trim(),ua=navigator.userAgent;
+    await setDoc(doc(db,'users',user.uid),{
+      email:user.email,
+      phone:$('suPhone').value.trim(),
+      fullName:full,
+      username:full.split(/\s+/)[0],   // الاسم الأول بس هو البيظهر في التعليقات
+      device:/Android/i.test(ua)?'أندرويد':/iPhone|iPad/i.test(ua)?'آيفون':'كمبيوتر',
+      userAgent:ua,
+      created:Date.now(),
+      acceptedTerms:Date.now()
+    },{merge:true});
+    if($('suNotify').checked&&window.OneSignalDeferred){
+      await Promise.race([
+        new Promise(done=>OneSignalDeferred.push(async O=>{try{await O.login(user.uid)}finally{done()}})),
+        new Promise(done=>setTimeout(done,3000))
+      ]);
+    }
+    location.reload();
+  }catch(e){
+    steps[now].querySelector('.err').textContent=
+      e.code==='auth/email-already-in-use'?'البريد دا مسجل من قبل':
+      e.code==='auth/network-request-failed'?'تأكد من الإنترنت':'تعذر إكمال التسجيل، حاول تاني';
+    btn.disabled=false;
+  }
+};
+
+// أزرار "حساب جديد" القديمة تفتح الخطوات الجديدة
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.signupBtn,#authBox .btn2'))return;
+  e.stopPropagation();
+  $('loginScreen').classList.remove('show');
+  show(localStorage.getItem('modTermsV2')?1:0);
+},true);
+
+if(!localStorage.getItem('modTermsV2'))show(0);
+</script>
+<!-- ===== مقدمة Mod: الصقها قبل </body> وبعد إضافة التسجيل ===== -->
+<style>
+#splash{display:none!important}
+#intro{position:fixed;inset:0;z-index:1500;background:#000;display:none;place-items:center;overflow:hidden}
+#intro.show{display:grid}
+#intro div{direction:ltr;display:flex;align-items:baseline;font:800 96px/1.2 Arial,sans-serif;color:#fff}
+#intro span{display:inline-block;transform-origin:50% 100%;opacity:0}
+#intro span:first-child{font-size:1.4em;font-style:italic;padding-inline-end:6px;background:linear-gradient(135deg,#8a14d6,#e0147a 60%,#ff2d2d);-webkit-background-clip:text;background-clip:text;color:transparent}
+#su .step:first-child{filter:grayscale(1);transition:filter .7s}
+#su .step:first-child.colored{filter:none}
+</style>
+<div id="intro"><div><span>M</span><span>o</span><span>d</span></div></div>
+<script>
+(()=>{
+const box=document.getElementById('intro'),[M,o,d]=box.querySelectorAll('span');
+let ctx;
+
+// الأصوات متولدة بالكود، ما محتاجة ملفات
+function tone(at,from,to,dur,type='sine',vol=.25){
+  if(!ctx||ctx.state!=='running')return;
+  const t=ctx.currentTime+at,osc=ctx.createOscillator(),g=ctx.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(from,t);
+  osc.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(t);osc.stop(t+dur);
+}
+function sounds(){
+  tone(.45,180,50,.25);                         // سقوط M
+  tone(1.1,500,700,.18,'triangle');             // يتلفت شمال
+  tone(1.6,700,500,.18,'triangle');             // يتلفت يمين
+  [2.45,2.8,3.05].forEach((t,i)=>tone(t,250+i*80,600+i*80,.15)); // نطة o
+  tone(3.3,1400,300,.6,'sawtooth',.07);         // تزحلق d
+  [523,659,784].forEach((f,i)=>tone(4.1+i*.08,f,f,.7));          // اكتمال الاسم
+  tone(5.6,200,1600,.5,'triangle',.15);         // التشتت
+}
+
+const run=(el,frames,delay,duration,easing='ease-in-out')=>
+  el.animate(frames,{delay,duration,easing,fill:'forwards'});
+
+function play(){
+  box.classList.add('show');
+  [M,o,d].forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+  sounds();
+  // M يسقط في مكانه
+  run(M,[{opacity:1,transform:'translateY(-70vh)'},{opacity:1,transform:'translateY(0) scale(1.2,.75)',offset:.75},{opacity:1,transform:'none'}],0,600,'ease-in');
+  // يتلفت يشوف باقي الأحرف وين
+  run(M,[{opacity:1,transform:'none'},{opacity:1,transform:'skewX(16deg) translateX(-14px)',offset:.2},{opacity:1,transform:'skewX(16deg) translateX(-14px)',offset:.4},{opacity:1,transform:'skewX(-16deg) translateX(14px)',offset:.6},{opacity:1,transform:'skewX(-16deg) translateX(14px)',offset:.8},{opacity:1,transform:'none'}],900,1300);
+  // o يجي ينطط
+  run(o,[{opacity:1,transform:'translate(70vw,0)'},{opacity:1,transform:'translate(40vw,-110px)',offset:.2},{opacity:1,transform:'translate(25vw,0) scale(1.2,.8)',offset:.4},{opacity:1,transform:'translate(12vw,-70px)',offset:.55},{opacity:1,transform:'translate(0,0) scale(1.2,.8)',offset:.75},{opacity:1,transform:'translateY(-25px)',offset:.88},{opacity:1,transform:'none'}],2200,1000,'linear');
+  // d يتزحلق زي السيراميك
+  run(d,[{opacity:1,transform:'translateX(75vw) skewX(-25deg)'},{opacity:1,transform:'translateX(-28px) skewX(-25deg)',offset:.65},{opacity:1,transform:'translateX(8px) skewX(12deg)',offset:.82},{opacity:1,transform:'none'}],3300,800,'ease-out');
+  // يتشتتوا
+  [[M,'-80vw,-50vh','-220deg'],[o,'10vw,60vh','300deg'],[d,'80vw,-40vh','240deg']].forEach(([el,to,r])=>
+    run(el,[{opacity:1,transform:'none'},{opacity:0,transform:`translate(${to}) rotate(${r})`}],5600,600,'ease-in'));
+  box.animate([{opacity:1},{opacity:0}],{delay:6100,duration:400,fill:'forwards'}).onfinish=e=>{
+    box.classList.remove('show');e.target.cancel();
+  };
+}
+
+const agree=document.getElementById('suAgree');
+if(agree){
+  const next=agree.onclick;
+  agree.onclick=()=>{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    ctx.resume();
+    agree.closest('.step').classList.add('colored');   // الشاشة تتلون
+    agree.disabled=true;
+    setTimeout(()=>{play();next()},900);
+  };
+}
+// لو وافق قبل كدا، المقدمة تشتغل مع فتح المتجر
+if(localStorage.getItem('modTermsV2')){
+  try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  play();
+}
+})();
+</script>
+
 </body>
 </html>
