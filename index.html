@@ -961,6 +961,21 @@ window.loadVisits=async()=>{const v=await visits(),g={};v.forEach(x=>{const k=[x
 const oldStats=window.loadStats;
 window.loadStats=async()=>{await oldStats();const b=$('statsBox').querySelectorAll('b')[1];if(b)b.textContent=(await visits()).length};
 </script>
-
+<style>
+#coverBox,#acCoverFile,label:has(+#acCoverFile){display:none!important}
+</style>
+<script>
+(()=>{
+const m=document.createElement('meta');m.name='theme-color';document.head.append(m);
+const paint=()=>{
+  const light=document.body.classList.contains('light'),c=light?'#ffffff':'#000000';
+  m.content=c;
+  document.documentElement.style.background=c;
+  document.documentElement.style.colorScheme=light?'light':'dark';
+};
+new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['class']});
+paint();
+})();
+</script>
 </body>
 </html>
